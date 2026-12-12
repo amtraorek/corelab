@@ -2,7 +2,7 @@
 
 > Infraestructura personal de homelab — Proxmox, servicios autoalojados, monitorización y seguridad.
 
-> **Estado:** 🟢 Activo — desarrollo continuo
+> **Estado:** 🟢 Activo — 16/16 servicios operativos · desarrollo continuo
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
 ![Proxmox](https://img.shields.io/badge/Proxmox-E57000?style=flat&logo=proxmox&logoColor=white)
@@ -69,9 +69,9 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 
 
 - **1 nodo Proxmox VE**
-- **12 contenedores LXC**
+- **13 contenedores LXC**
 - **3 máquinas virtuales**
-- **16 servicios desplegados** (12 completados, 4 en proceso)
+- **16 servicios desplegados** (16 operativos)
 - **2 pools de almacenamiento (storage y backup)**
 - **Backups diarios mediante Proxmox Backup Server**
 
@@ -99,9 +99,9 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 | [AdGuard Home](docs/services/adguard.md) | DNS y bloqueo de publicidad/trackers | ✅ |
 | [BIND9](docs/services/bind9.md) | Resolución DNS interna (`traore.home`) | ✅ |
 | [Nginx Proxy Manager](docs/services/nginx-proxy-manager.md) | Proxy inverso y gestión de HTTPS | ✅ |
-| [WireGuard](docs/services/wireguard.md) | VPN de acceso remoto principal | 🔄 |
+| [WireGuard](docs/services/wireguard.md) | VPN de acceso remoto principal | ✅ |
 | [Tailscale](docs/services/tailscale.md) | VPN mesh de contingencia | ✅ |
-| [OPNsense](docs/services/opnsense.md) | Firewall y router inter-VLAN | 🔄 |
+| [OPNsense](docs/services/opnsense.md) | Firewall y router inter-VLAN | ✅ |
 | [Uptime Kuma](docs/services/uptime-kuma.md) | Monitorización de disponibilidad | ✅ |
 | [Vaultwarden](docs/services/vaultwarden.md) | Gestor de contraseñas autoalojado | ✅ |
 | [Prometheus + Grafana](docs/services/prometheus-grafana.md) | Monitorización de métricas y dashboards | ✅ |
@@ -110,12 +110,14 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 | [Immich](docs/services/immich.md) | Gestión y copia de seguridad de fotografías | ✅ |
 | [Nextcloud](docs/services/nextcloud.md) | Almacenamiento y sincronización de archivos | ✅ |
 | [Proxmox Backup Server](docs/services/proxmox-backup-server.md) | Backups incrementales con deduplicación | ✅ |
-| [Homarr](docs/services/homarr.md) | Panel de inicio centralizado | 🔄 |
-| [ntfy](docs/services/ntfy.md) | Notificaciones push | 🔄 |
+| [Homarr](docs/services/homarr.md) | Panel de inicio centralizado | ✅ |
+| [ntfy](docs/services/ntfy.md) | Notificaciones push | ✅ |
 
 Cada servicio tiene su propia documentación en [`docs/services/`](docs/services/),
 explicando por qué se eligió, cómo se integra con el resto del laboratorio, y
 la utilidad dentro de la infraestructura.
+
+> **Reparto por pools:** 12 servicios en `Corelab`, 2 en `Management` (OPNsense y PBS) y 2 en `VPN` (WireGuard y Tailscale).
 
 ---
 
@@ -139,7 +141,12 @@ CoreLab/
 │       ├── nextcloud.md
 │       ├── openmediavault.md
 │       ├── proxmox-backup-server.md
-│       └── tailscale.md
+│       ├── tailscale.md
+│       ├── opnsense.md
+│       ├── wireguard.md
+│       ├── speedtest.md
+│       ├── ntfy.md
+│       └── homarr.md
 ├── screenshots/
 │   ├── hardware/
 │   ├── network/
@@ -176,21 +183,21 @@ CoreLab/
 - [x] Uptime Kuma
 - [x] Prometheus + Grafana
 - [x] Speedtest Tracker
-- [ ] Ntfy
+- [x] Ntfy
 ### Almacenamiento y multimedia
 - [x] OpenMediaVault
 - [x] Nextcloud
 - [x] Immich
 - [x] Proxmox Backup Server
 ### Paneles
-- [ ] Homarr
+- [x] Homarr
 
 
 ---
 
 <div align="center">
 
-**Última actualización:** 25/09/2026
+**Última actualización:** 12/12/2026
 
 ---
 
@@ -198,7 +205,7 @@ CoreLab/
 
 **Amadou Traore Keita**
 
-SMR Technician · IT Infrastructure · Systems Administration
+ASIR Student / SMR Technician · IT Infrastructure · Systems Administration
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-amtraorek-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amtraorek/) [![Email](https://img.shields.io/badge/Email-amtraorek-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:amtraorek@gmail.com)
 
