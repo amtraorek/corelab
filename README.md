@@ -83,8 +83,8 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 
 ## Arquitectura
 
-![Diagrama de red de CoreLab](screenshots/network/corelab-diagram-version3.png)
-*Diagrama de red del homelab.*
+[![Arquitectura actual de CoreLab, versión 4](screenshots/network/corelab-diagram-version4.png)](screenshots/network/corelab-diagram-version4.png)
+*Arquitectura del homelab y monitorización externa · Versión 4 · 13/12/2026.*
 
 AdGuard Home y BIND9 resuelven el dominio interno `traore.home`. Nginx Proxy
 Manager da acceso a los servicios internos mediante HTTPS con un certificado

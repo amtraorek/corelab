@@ -31,6 +31,8 @@ El túnel publica el panel y la página de estado desde Google Cloud. Las
 comprobaciones salen de la VM y llegan al homelab por Tailscale. Así, la VM
 puede enviar alertas aunque se interrumpa la conexión doméstica.
 
+[Diagrama de la arquitectura actual de CoreLab (versión 4)](../../screenshots/network/corelab-diagram-version4.png).
+
 [Diagrama anterior del homelab](../../screenshots/network/corelab-diagram-version3.png),
 con la numeración de contenedores y las IP de aquella etapa.
 
