@@ -2,7 +2,7 @@
 
 > Infraestructura personal de homelab — Proxmox, servicios autoalojados, monitorización y seguridad.
 
-> **Estado:** 🟢 Activo — 16/16 servicios operativos · desarrollo continuo
+> **Estado:** 🟢 Activo · desarrollo continuo · [Estado en directo](https://uptime.amtraorek.es/status/infraestructura)
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
 ![Proxmox](https://img.shields.io/badge/Proxmox-E57000?style=flat&logo=proxmox&logoColor=white)
@@ -23,20 +23,22 @@
 ![Proxmox Backup Server](https://img.shields.io/badge/Proxmox_Backup_Server-E57000?style=flat&logo=proxmox&logoColor=white)
 ![Homarr](https://img.shields.io/badge/Homarr-0F0F0F?style=flat&logo=homarr&logoColor=white)
 ![ntfy](https://img.shields.io/badge/ntfy-478FCF?style=flat&logo=ntfy&logoColor=white)
+
 ---
 
 ## Descripción
 
 CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraestructura self-hosted sobre mi propio hardware. Su objetivo es construir un entorno real para aprender y experimentar con administración de sistemas, redes, monitorización y seguridad, documentando cada decisión técnica y la integración de todos los servicios.
 
-
 ---
 
 ## Índice
 
 - [Hardware](#hardware)
+- [Infraestructura](#infraestructura)
 - [Arquitectura](#arquitectura)
 - [Servicios desplegados](#servicios-desplegados)
+- [Monitorización externa](#monitorización-externa)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Roadmap](#roadmap)
 
@@ -54,39 +56,38 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 | **Hipervisor** | Proxmox VE 9.2 |
 
 <p align="center">
-  <img src="screenshots/hardware/prodesk-exterior.png" width="32%" />
-  <img src="screenshots/hardware/interior-prodesk.png" width="32%" />
-    <img src="screenshots/hardware/discos-duros-prodesk.png" width="32%" />
+  <img src="screenshots/hardware/prodesk-exterior.png" alt="Exterior del HP ProDesk" width="32%" />
+  <img src="screenshots/hardware/interior-prodesk.png" alt="Interior del HP ProDesk" width="32%" />
+  <img src="screenshots/hardware/discos-duros-prodesk.png" alt="Discos del HP ProDesk" width="32%" />
 </p>
-
-
 
 ![Resumen Proxmox](screenshots/hardware/proxmox-overview.png)
 *Resumen del hipervisor*
 
 ---
-## Infraestructura
 
+## Infraestructura
 
 - **1 nodo Proxmox VE**
 - **13 contenedores LXC**
 - **3 máquinas virtuales**
-- **16 servicios desplegados** (16 operativos)
+- **16 servicios documentados**
 - **2 pools de almacenamiento (storage y backup)**
 - **Backups diarios mediante Proxmox Backup Server**
 
-![Resumen Proxmox](screenshots/hardware/proxmox-services.png)
->Resumen del hipervisor
+![Servicios de CoreLab en Proxmox](screenshots/hardware/proxmox-services.png)
+*Servicios del homelab en el hipervisor.*
+
 ---
 
 ## Arquitectura
 
-![Diagrama](screenshots/network/corelab-diagram-version3.png)
->Estado Actual
+![Diagrama de red de CoreLab](screenshots/network/corelab-diagram-version3.png)
+*Diagrama de red del homelab.*
 
-Todos los servicios están detrás de un dominio interno (`traore.home`) con
-certificado wildcard autofirmado, resuelto localmente mediante AdGuard Home +
-BIND9 y expuestos mediante Nginx Proxy Manager con HTTPS forzado.
+AdGuard Home y BIND9 resuelven el dominio interno `traore.home`. Nginx Proxy
+Manager da acceso a los servicios internos mediante HTTPS con un certificado
+wildcard autofirmado.
 
 Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 
@@ -102,7 +103,7 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 | [WireGuard](docs/services/wireguard.md) | VPN de acceso remoto principal | ✅ |
 | [Tailscale](docs/services/tailscale.md) | VPN mesh de contingencia | ✅ |
 | [OPNsense](docs/services/opnsense.md) | Firewall y router inter-VLAN | ✅ |
-| [Uptime Kuma](docs/services/uptime-kuma.md) | Monitorización de disponibilidad | ✅ |
+| [Uptime Kuma](docs/services/uptime-kuma.md) | Monitorización externa de disponibilidad | ✅ |
 | [Vaultwarden](docs/services/vaultwarden.md) | Gestor de contraseñas autoalojado | ✅ |
 | [Prometheus + Grafana](docs/services/prometheus-grafana.md) | Monitorización de métricas y dashboards | ✅ |
 | [Speedtest Tracker](docs/services/speedtest.md) | Monitorización de velocidad de red | ✅ |
@@ -117,7 +118,16 @@ Cada servicio tiene su propia documentación en [`docs/services/`](docs/services
 explicando por qué se eligió, cómo se integra con el resto del laboratorio, y
 la utilidad dentro de la infraestructura.
 
-> **Reparto por pools:** 12 servicios en `Corelab`, 2 en `Management` (OPNsense y PBS) y 2 en `VPN` (WireGuard y Tailscale).
+## Monitorización externa
+
+Uptime Kuma se ejecuta en una VM de Google Cloud y comprueba los servicios
+privados por Tailscale. Así puede avisar por Telegram si el homelab pierde
+conectividad. Cloudflare Access protege el panel de administración.
+
+[![Página pública de estado supervisada por Uptime Kuma](screenshots/uptime-kuma/estado-publico.png)](https://uptime.amtraorek.es/status/infraestructura)
+*Vista pública del estado de CoreLab, Red y Gestión, SecopsLab y VPN.*
+
+[Documentación del despliegue de Uptime Kuma](docs/services/uptime-kuma.md)
 
 ---
 
@@ -162,42 +172,53 @@ CoreLab/
 │   ├── proxmox-backup-server/
 │   ├── tailscale/
 │   ├── opnsense/
-│   └── speedtest/
+│   ├── wireguard/
+│   ├── speedtest/
+│   ├── ntfy/
+│   └── homarr/
 └── LICENSE
 ```
 
 ---
 
 ## Roadmap
- 
+
 ### Red y acceso
+
 - [x] AdGuard Home
 - [x] BIND9 — DNS interno (`traore.home`)
 - [x] Nginx Proxy Manager
 - [x] WireGuard — VPN
 - [x] Tailscale — VPN (contingencia)
 - [x] OPNsense — Firewall y Router
+
 ### Identidad y seguridad
+
 - [x] Vaultwarden
+
 ### Monitorización
+
 - [x] Uptime Kuma
 - [x] Prometheus + Grafana
 - [x] Speedtest Tracker
 - [x] Ntfy
+
 ### Almacenamiento y multimedia
+
 - [x] OpenMediaVault
 - [x] Nextcloud
 - [x] Immich
 - [x] Proxmox Backup Server
-### Paneles
-- [x] Homarr
 
+### Paneles
+
+- [x] Homarr
 
 ---
 
 <div align="center">
 
-**Última actualización:** 12/12/2026
+**Última actualización:** 13/12/2026
 
 ---
 

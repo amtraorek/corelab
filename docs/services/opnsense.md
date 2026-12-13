@@ -1,44 +1,99 @@
-# OPNsense Firewall & Gateway
+# OPNsense — Firewall y Router Inter-VLAN
 
 ## Descripción
 
-OPNsense actúa como el cortafuegos perimetral, router inter-VLAN y centro de políticas de seguridad del homelab. Se encarga de segmentar los diferentes entornos de red (servicios productivos, herramientas de seguridad, laboratorios aislados, accesos remotos y gestión), aplicar filtrado estricto entre zonas y resolver el enrutamiento hacia el proxy inverso (Nginx Proxy Manager) mediante reglas de NAT avanzadas.
+OPNsense es el cortafuegos y router central del CoreLab. Implementa el
+enrutamiento entre las distintas VLANs del laboratorio, el NAT saliente
+compartido hacia Internet, el port-forwarding de los servicios publicados y
+el filtrado de tráfico, actuando como única puerta de enlace de los
+segmentos internos.
 
 ## Objetivo
 
-Superar las limitaciones del router del ISP y abandonar la red plana doméstica con los siguientes propósitos:
-
-1. **Segmentación por Zonas de Confianza:** Aislar servicios de producción respecto a laboratorios de pruebas y herramientas de monitorización o pentesting mediante VLANs dedicadas.
-2. **Defensa perimetral y filtrado inter-VLAN:** Inspeccionar y restringir el tráfico que fluye entre subredes (por ejemplo, evitar que la zona de Labs alcance la zona de Management o CoreLab).
-3. **Gestión centralizada de NAT y Hairpinning:** Redirigir el tráfico web entrante y corregir problemas de asimetría de rutas en las peticiones internas mediante NAT Reflection.
+- Segmentar el laboratorio en VLANs (Corelab, SOC, Labs, VPN, Management)
+  con enrutamiento inter-VLAN controlado por el cortafuegos y reglas de
+  acceso entre los servicios, las redes de pruebas y la gestión.
+- Centralizar la salida a Internet de todos los segmentos con NAT
+  compartido por la WAN.
+- Gestionar las redirecciones de DNS, proxy inverso y VPN mediante NAT
+  de destino y aplicar filtrado de tráfico entrante y saliente.
 
 ## Integración en la infraestructura
 
-OPNsense se ejecuta sobre Proxmox VE con arquitectura multizona conectando la interfaz WAN física con los diferentes bridges y tags de VLAN (`vmbr1`):
+- **Máquina:** VM en Proxmox (VMID `1001`), hostname
+  `opnsense.traore.home`, OPNsense **26.7** (amd64) sobre FreeBSD 15.1.
+- **Interfaces físicas:**
+  - `WAN` (`vtnet0`): `192.168.1.100/24`, puerta de enlace `192.168.1.1`
+    (router Huawei BE3). La red de acceso es de doble NAT
+    (IP pública → Huawei → OPNsense).
+  - `LAN` (`vtnet1`): `10.10.99.1/24` (sin etiquetar) — *trunk* hacia el
+    `vmbr1` de Proxmox.
+- **VLANs (802.1Q sobre `vtnet1`):**
 
-- **WAN (`vtnet0`):** Conectada a la red del router doméstico (`192.168.1.100/24`), puerta de enlace `192.168.1.1`.
-- **VLAN 10 — CoreLab (`10.10.10.1/24`):** Servicios de producción (DNS, Proxy, Almacenamiento, Cloud).
-- **VLAN 20 — Seguridad (`10.10.20.1/24`):** Herramientas de análisis, SIEM y monitorización de seguridad.
-- **VLAN 30 — Labs (`10.10.30.1/24`):** Entornos de testing, pruebas de pentesting y aplicaciones experimentales aisladas.
-- **VLAN 40 — VPN (`10.10.40.1/24`):** Segmento de clientes y túneles de acceso remoto (WireGuard / Tailscale).
-- **Red de Gestión / Management (`192.168.1.0/24`):** Acceso administrativo a interfaces críticas (Host Proxmox VE, PBS y consola de OPNsense).
+  | Interfaz | VLAN | Red | Direccionamiento |
+  |---|---|---|---|
+  | Corelab | 10 | `10.10.10.0/24` | `10.10.10.1` (GW) |
+  | SOC | 20 | `10.10.20.0/24` | `10.10.20.1` (GW) |
+  | Labs | 30 | `10.10.30.0/24` | `10.10.30.1` (GW) |
+  | VPN | 40 | `10.10.40.0/24` | `10.10.40.1` (GW) |
+  | Management | 100 | `10.10.100.0/24` | `10.10.100.1` (GW) |
 
-```text
-               Internet / Router ISP (192.168.1.1)
-                                │
-                                ▼
-                   [WAN: 192.168.1.100] OPNsense
-                                │
-         ┌──────────────────────┼──────────────────────┬──────────────────────┐
-         ▼                      ▼                      ▼                      ▼
-VLAN 10: CoreLab       VLAN 20: Seguridad      VLAN 30: Labs          VLAN 40: VPN
-(10.10.10.1/24)        (10.10.20.1/24)        (10.10.30.1/24)        (10.10.40.1/24)
-- AdGuard (10.3)       - SIEM / Wazuh         - Pentest01            - WireGuard
-- BIND9 (10.4)         - IDS/IPS              - App-download         - Tailscale
-- NPM (10.5)           - Analítica logs       - Web-apps             - Clientes VPN
-- NAS OMV (10.2)
-         │
-         └──────────────────────► Red Management (192.168.1.0/24)
-                                  - Proxmox VE (192.168.1.90)
-                                  - Proxmox Backup Server
-                                  - OPNsense WAN/GUI
+- **Gestión:** la VLAN 100 es un segmento propio. El nodo Proxmox y PBS
+  también tienen sus direcciones de administración en la red de acceso
+  `192.168.1.0/24`. El detalle está en la
+  [arquitectura de red](../architecture/network.md).
+
+- **NAT saliente:** todas las redes internas salen por `WAN` con rango
+  `1024:65535` y puertos estáticos para ISAKMP.
+- **NAT de destino (port-forward, con hairpin en todas las interfaces):**
+
+  | Puerto | Destino | Servicio |
+  |---|---|---|
+  | 53/tcp+udp | `10.10.10.3` | AdGuard Home (DNS *hijacking*) |
+  | 80/tcp | `10.10.10.5` | Nginx Proxy Manager (HTTP) |
+  | 443/tcp | `10.10.10.5` | Nginx Proxy Manager (HTTPS) |
+  | 8080/tcp | `10.10.10.3:80` | Interfaz de AdGuard Home |
+  | 81/tcp | `10.10.10.5:81` | Interfaz de NPM |
+  | 51820/udp | `10.10.40.2:51820` | wg-easy (VPN WireGuard) |
+
+- **Reglas de filtrado:** política por defecto de denegación; se permiten
+  SSH/ICMP (reglas flotantes), acceso a la GUI del cortafuegos (puerto
+  `8443`), salida general de las VLANs `Corelab` y `VPN`, y UDP `51820`
+  hacia wg-easy en la WAN.
+- **Servicios locales:** `dnsmasq` (resolución/forward DNS), `ntpd`
+  (hora), NetFlow y Syslog-ng (informes y registro).
+- **GUI de administración:** `http://192.168.1.100:8443` (HTTP, puerto
+  `8443`), usuario `root`.
+
+## Problemas encontrados
+
+- **Doble NAT (Huawei + OPNsense):** con solo el NAT de OPNsense, los
+  paquetes que vuelven a entrar desde la propia red (hairpin) perdían la
+  traducción de destino. Se resolvió aplicando cada regla *rdr* en todas
+  las interfaces (grupos *Interface rules*), de modo que el tráfico
+  interno hacia la IP pública se traduzca igual que el entrante desde
+  Internet; verificado con `tcpdump` en el servidor wg-easy.
+- **Bypass del DNS filtrado:** cualquier cliente que apuntara a un DNS
+  público ignoraría AdGuard Home. Se evitó con reglas *rdr* de puerto 53
+  (tcp/udp) hacia `10.10.10.3` en todas las interfaces.
+- **GUI sin TLS:** la web de administración escucha en el puerto `8443`
+  con HTTP (no HTTPS). Al probar `https://…:443` la conexión fallaba
+  (`wrong version number`); la ruta correcta es
+  `http://192.168.1.100:8443`.
+
+## Ejemplos
+
+![Panel de control de OPNsense](../../screenshots/opnsense/opnsense.png)
+*Lobby: panel de control con interfaces, puertas de enlace y estado del sistema*
+
+![Visión general de interfaces y VLANs](../../screenshots/opnsense/interfaces-overview.png)
+*Visión general de interfaces: WAN, LAN, Loopback y las VLANs 10/20/30/40/100*
+
+![Reglas NAT de destino (port-forward)](../../screenshots/opnsense/nat-port-forward.png)
+*NAT de destino: DNS → AdGuard, HTTP/HTTPS → NPM y UDP 51820 → wg-easy*
+
+![Reglas del cortafuegos](../../screenshots/opnsense/firewall-rules.png)
+*Reglas de filtrado: acceso a la GUI (8443), salida de VLANs y WireGuard en WAN*
+
+![Informe de tráfico por interfaces](../../screenshots/opnsense/informe-trafico.png)
+*Informes → Tráfico: gráficas de entrada/salida por interfaz*

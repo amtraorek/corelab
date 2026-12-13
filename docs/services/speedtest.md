@@ -1,65 +1,48 @@
-# Speedtest Tracker
+# Speedtest Tracker — Monitorización de Velocidad de Red
 
 ## Descripción
 
-Speedtest Tracker es una aplicación auto-hosteada que ejecuta pruebas de velocidad de internet de forma periódica y programada, guardando un histórico de resultados (descarga, subida, ping, pérdida de paquetes) con gráficos y notificaciones automáticas.
+Speedtest Tracker ejecuta pruebas programadas con Ookla y guarda un histórico
+de descarga, subida, latencia y otras métricas del enlace de fibra de CoreLab.
 
 ## Objetivo
 
-Con Speedtest Tracker puedo comprobar de forma continua si mi ISP me está dando la velocidad contratada, sin tener que hacer pruebas manuales. Al guardar un histórico, permite detectar caídas de rendimiento puntuales o degradación progresiva de la conexión a lo largo del tiempo.
+Comprobar la velocidad de la conexión a lo largo del tiempo y detectar caídas
+puntuales o degradación del rendimiento mediante los resultados históricos.
 
 ## Integración en la infraestructura
 
-- Desplegado en LXC `core-speedtest` (Debian 12) mediante Docker Compose
-- Base de datos SQLite (sin necesidad de motor de BBDD externo)
-- Expuesto en NPM como `speedtest.traore.home`
-- Notificaciones enviadas vía Apprise a un canal de Telegram dedicado
-
-```text
-Speedtest Tracker (LXC core-speedtest)
-     │
-     ├── Ejecuta test programado (SPEEDTEST_SCHEDULE) contra Ookla
-     │
-     └── Resultado ──► Apprise API (mismo LXC, puerto 8000)
-                              │
-                              └── tgram:// ──► Canal Telegram "CoreLab Alertas"
-```
-
-## Recursos asignados
-
-| Recurso | Valor |
-|---------|------:|
-| **LXC** | core-speedtest |
-| **Hostname** | speedtest.traore.home |
-| **SO** | Debian 12 |
-| **Proxy** | Nginx Proxy Manager |
-| **Puerto (host→contenedor)** | 8765 → 80 |
+- **Contenedor:** LXC 112 `core-speedtest` (`10.10.10.12`), con Debian 12 y
+  Docker Compose. El puerto `8765` del LXC se asigna al puerto `80` del
+  contenedor de Speedtest Tracker.
+- **DNS:** registro `speedtest IN A 192.168.1.100` en la zona BIND9
+  `traore.home`.
+- **Proxy:** Nginx Proxy Manager publica
+  `https://speedtest.traore.home → http://10.10.10.12:8765` con certificado
+  wildcard y HTTPS forzado.
 
 ## Configuración
 
 | Parámetro | Valor |
-|-----------|-------|
+| --- | --- |
 | Base de datos | SQLite |
-| Programación de tests | Variable `SPEEDTEST_SCHEDULE` (cron) |
+| Programación de pruebas | Expresión cron en `SPEEDTEST_SCHEDULE` |
 | Notificaciones | Apprise → Telegram |
-| Servidor Apprise | Contenedor `caronc/apprise` en el mismo LXC, puerto 8000 |
+| Servidor Apprise | Contenedor `caronc/apprise` en el mismo LXC, puerto `8000` |
 
-## Notificaciones vía Apprise
+Speedtest Tracker envía los eventos al endpoint `/notify` de Apprise. Apprise
+reenvía a Telegram los resultados de las pruebas completadas y los avisos por
+umbrales mediante un destino `tgram://<bot_token>/<chat_id>`.
 
-Speedtest Tracker deprecó su integración nativa de Telegram (y la de otros canales como Discord, Slack, ntfy) a favor de Apprise, un servicio intermedio que centraliza el envío de notificaciones a más de 90 plataformas distintas mediante URLs estandarizadas.
+## Problemas encontrados
 
-- Se despliega un contenedor adicional `apprise` (imagen `caronc/apprise`) en el mismo LXC
-- Speedtest Tracker envía la notificación a la URL del servidor Apprise (`http://<ip>:8000/notify`)
-- Apprise reenvía el mensaje al canal de Telegram usando la URL `tgram://<bot_token>/<chat_id>`
-- Triggers activos: aviso en cada test completado y en fallos de umbral
+- **502 Bad Gateway:** cuando el LXC está detenido, Nginx Proxy Manager no
+  alcanza el servicio. Se puede arrancar desde Proxmox o con `pct start 112`.
 
 ## Ejemplos
 
 ![Dashboard de Speedtest Tracker](../../screenshots/speedtest/dashboard.png)
-*Histórico de pruebas de velocidad*
+*Histórico de pruebas del enlace, con medidas de unos 930 Mbps de bajada.*
 
-![Configuración de Apprise](../../screenshots/speedtest/speedtest-configuration.png)
-*Configuración del servidor Apprise y canal de notificación*
-
-![Notificación recibida en Telegram](../../screenshots/speedtest-tracker/telegram-notification.png)
-*Resultado de speedtest recibido en el canal "CoreLab Alertas"*
+![Configuración de Apprise en Speedtest Tracker](../../screenshots/speedtest/speedtest-configuration.png)
+*Configuración de las notificaciones de las pruebas programadas.*

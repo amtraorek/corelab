@@ -1,34 +1,39 @@
-# Homarr — Panel de Control del CoreLab
+# Homarr — Panel de Inicio Centralizado
 
 ## Descripción
 
-Homarr es el panel de inicio (dashboard) del CoreLab: centraliza el acceso a todos los servicios desplegados y, mediante integraciones, muestra su estado en tiempo real sin necesidad de entrar en cada interfaz por separado. Sustituye a Homepage, descartado del roadmap por quedarse solo con Homarr como panel único.
+Homarr es el panel de inicio autoalojado de CoreLab. Reúne enlaces a los
+servicios del laboratorio y muestra información de Proxmox e Immich mediante
+integraciones.
 
 ## Objetivo
 
-Tener un único punto de entrada visual a todo el CoreLab, con los siguientes propósitos:
-
-1. **Acceso centralizado:** reunir en un solo tablero los enlaces a todos los servicios (`*.traore.home`), evitando tener que recordar o buscar cada URL.
-2. **Visibilidad del estado real:** mediante integraciones, mostrar datos en vivo de cada servicio (estado de VMs/LXC en Proxmox, uso de almacenamiento en Immich, etc.) directamente desde el panel, sin entrar en cada aplicación.
-3. **Gestión de accesos por credenciales dedicadas:** cada integración usa sus propias credenciales (token API, usuario, clave), aisladas del resto de servicios, para no depender de una cuenta compartida.
+Tener un único punto de entrada para abrir los servicios internos y consultar
+su estado sin entrar en cada aplicación. Cada integración usa sus propias
+credenciales. Homarr ocupa el lugar que se había previsto para Homepage.
 
 ## Integración en la infraestructura
 
-Homarr se publica en `server.traore.home` a través de Nginx Proxy Manager y añade integraciones con los servicios del CoreLab mediante API keys/tokens propios de cada uno:
+- **Contenedor:** LXC 111 `core-dashboard` (`10.10.10.11`, puerto `7575`).
+- **DNS:** registro `www IN A 192.168.1.100` en la zona BIND9 `traore.home`.
+- **Proxy:** Nginx Proxy Manager publica
+  `https://www.traore.home → http://10.10.10.11:7575` con certificado wildcard,
+  HTTPS forzado y soporte de WebSocket.
 
-- **Proxmox VE:** integración vía token de API (Nombre de usuario + ID de token + Clave API + Reino), apuntando a `https://server.traore.home`. Permite mostrar en el panel el estado de las VMs y LXC del host sin necesidad de abrir la consola de Proxmox.
-- **Immich:** integración vía Clave API, apuntando a `https://fotos.traore.home`. Permite mostrar en el panel datos de la instancia de Immich (por ejemplo, estadísticas de fotos/álbumes) sin entrar en la propia app.
+## Configuración
 
-Cada integración se configura desde `Integraciones → Editar`, indicando nombre, URL del servicio y credenciales; una vez guardada, queda enlazada como "Aplicación vinculada" y puede probarse la conexión antes de confirmar.
+- **Proxmox VE:** Homarr consulta `https://server.traore.home` mediante un
+  token de API para mostrar el estado de las VMs y los contenedores LXC.
+- **Immich:** Homarr consulta `https://fotos.traore.home` mediante una clave
+  de API para mostrar estadísticas de la biblioteca.
+
+Las integraciones se gestionan desde **Integraciones → Editar**, donde se
+indican la URL del servicio y las credenciales y se prueba la conexión.
 
 ## Ejemplos
 
-![Centro de administración de dispositivos](../../screenshots/tailscale/admin-center.png)
-*Centro de administración de Tailscale* 
+![Integración con Proxmox en Homarr](../../screenshots/homarr/proxmox-integration.png)
+*Configuración de la integración con Proxmox.*
 
-![Configuración de resolución de nombres](../../screenshots/tailscale/dns-configuration.png)
-*Configuración de DNS, apuntando hacia Adguard Home*
-
-![Configuración de resolución de nombres](../../screenshots/tailscale/subnet-routes.png)
-*Rutas de subred anunciadas, enrutamiento hacia Corelab*
-
+![Integración con Immich en Homarr](../../screenshots/homarr/immich-integration.png)
+*Configuración de la integración con Immich.*
