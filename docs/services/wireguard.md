@@ -113,6 +113,13 @@ de la conexión doméstica, quedando expuesto al exterior únicamente el puerto
   ni se committea en este repositorio — ver `.gitignore`; la UI debe usar una
   contraseña de 12+ caracteres.
 
+## Cómo lo verifiqué
+
+La lista de clientes muestra un intercambio reciente (*handshake*) y
+tráfico registrado para un peer. Para una prueba de acceso completa,
+comprobar desde una red externa que el cliente abre un servicio interno y
+registrar el resultado.
+
 ## Ejemplos
 
 ![Pantalla de inicio de sesión de wg-easy](../../screenshots/wireguard/login.png)

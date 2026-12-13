@@ -2,10 +2,37 @@
 
 ## Diagrama
 
-![Diagrama de arquitectura de red](../../screenshots/network/corelab-diagram-version3.png)
+```mermaid
+flowchart TD
+    ADMIN["Administrador"] --> ACCESS["Cloudflare Access"]
+    VISITAS["Visitantes"] -->|página de estado| TUNNEL["Cloudflare Tunnel"]
+    ACCESS -->|panel de administración| TUNNEL
+    TUNNEL --> CONECTOR
 
-> Nota: el diagrama refleja la numeración de contenedores e IPs originales del
-> laboratorio; el esquema de IPs vigente es el de la tabla de abajo.
+    subgraph CLOUD["Google Cloud Compute Engine · corelab-monitor"]
+        CONECTOR["cloudflared"] --> KUMA["Uptime Kuma"]
+    end
+
+    KUMA -->|comprobaciones privadas| TS["Tailscale"]
+    KUMA -->|alertas de caída y recuperación| TG["Telegram"]
+
+    subgraph CASA["Homelab · Proxmox VE"]
+        ROUTER["Router Huawei"] --> FW["OPNsense"]
+        TSROUTER["Router de subred Tailscale · VLAN 40"] --> FW
+        FW --> SERVICIOS["VLAN internas y servicios de CoreLab"]
+        SERVICIOS --> DNS["AdGuard Home y BIND9"]
+        SERVICIOS --> NPM["Nginx Proxy Manager y aplicaciones internas"]
+    end
+
+    TS --> TSROUTER
+```
+
+El túnel publica el panel y la página de estado desde Google Cloud. Las
+comprobaciones salen de la VM y llegan al homelab por Tailscale. Así, la VM
+puede enviar alertas aunque se interrumpa la conexión doméstica.
+
+[Diagrama anterior del homelab](../../screenshots/network/corelab-diagram-version3.png),
+con la numeración de contenedores y las IP de aquella etapa.
 
 ## Segmentación
 
@@ -43,7 +70,7 @@
 | Vaultwarden | LXC 106 | 10.10.10.6 | Gestor de contraseñas |
 | Nextcloud | LXC 107 | 10.10.10.7 | Nube privada de archivos |
 | Immich | LXC 108 | 10.10.10.8 | Gestión de fotos y vídeos |
-| Uptime Kuma | LXC 109 | 10.10.10.9 | Monitorización de disponibilidad |
+| Uptime Kuma local (referencia histórica) | LXC 109 | 10.10.10.9 | Despliegue documentado antes de la monitorización externa |
 | Prometheus + Grafana | LXC 110 | 10.10.10.10 | Métricas y dashboards |
 | Homarr | LXC 111 | 10.10.10.11 | Dashboard de servicios |
 | Speedtest | LXC 112 | 10.10.10.12 | Medición de velocidad |
@@ -64,10 +91,10 @@
 - **Tailscale (LXC 403 `vpn-tailscale`):** VPN de contingencia que actúa como
   *subnet router*, anunciando `10.10.0.0/16` y `192.168.1.0/24` a la red de
   Tailscale. Más detalle en [tailscale.md](../services/tailscale.md).
-- Hacia Internet solo se reenvían **UDP 51820** (túnel WireGuard) y **TCP
-  8443** (GUI de OPNsense); el resto de servicios no se exponen en el router
-  y se publican únicamente en el dominio interno a través de Nginx Proxy
-  Manager.
+- Los reenvíos WAN documentados en el Huawei son **UDP 51820** para WireGuard
+  y **TCP 8443** para la GUI de OPNsense. La publicación externa de Uptime
+  Kuma usa el conector de Google Cloud y no requiere un reenvío en el router
+  de casa.
 
 ## Resolución DNS interna
 
@@ -82,9 +109,9 @@ upstream_dns:
   - '[/traore.home/]10.10.10.4' # zona interna → BIND9
 ```
 
-- **BIND9** (`10.10.10.4`) resuelve los nombres internos. Todos los servicios
-  apuntan a Nginx Proxy Manager (`192.168.1.100`), el único punto de entrada
-  HTTP/HTTPS:
+- **BIND9** (`10.10.10.4`) resuelve los nombres de `traore.home`. Los
+  nombres de las aplicaciones internas publicadas por Nginx Proxy Manager
+  apuntan a la entrada del proxy (`192.168.1.100`):
 
 ```zone
 ; /etc/bind/db.traore.home (extracto)
@@ -116,11 +143,26 @@ wg      IN  A    192.168.1.100  # UI de WireGuard vía NPM
 
 ## Monitorización de la red
 
-- **Prometheus + Grafana** (LXC 110): recolecta métricas de cada contenedor
-  mediante `node_exporter`, instalado individualmente en cada LXC.
-- **Uptime Kuma** (LXC 109): comprueba cada 10 minutos la disponibilidad
-  (ping/HTTP/DNS) de todos los servicios de la red. Ver
-  [uptime-kuma.md](../services/uptime-kuma.md).
+- **Métricas internas:** [Prometheus y Grafana](../services/prometheus-grafana.md)
+  se ejecutan en el LXC 110. Recogen y muestran métricas de los destinos
+  configurados en Prometheus.
+- **Disponibilidad desde Internet:** [Uptime Kuma](../services/uptime-kuma.md)
+  se ejecuta en `corelab-monitor`, una VM de Compute Engine en
+  `us-central1-a`. Hace comprobaciones HTTP(S), Ping o TCP según el
+  monitor y avisa por Telegram cuando cambia el estado de un servicio.
+
+### Publicación de Uptime Kuma
+
+| Acceso | Ruta |
+| --- | --- |
+| Panel de administración | `https://uptime.amtraorek.es`, protegido por Cloudflare Access y el 2FA de Uptime Kuma |
+| Página pública | [Estado de la infraestructura](https://uptime.amtraorek.es/status/infraestructura), disponible sin iniciar sesión |
+| Origen del túnel | `http://uptime-kuma:3001`, alcanzable por `cloudflared` en la VM |
+| Destinos privados de los monitores | Servicios internos de CoreLab a través del router de subred de Tailscale |
+
+El mismo túnel de Cloudflare sirve las dos vistas. La política pública cubre
+la ruta de estado y sus recursos. La aplicación del panel aplica la política
+privada `acceso_privado`.
 
 ## Decisiones de diseño
 
@@ -136,7 +178,11 @@ wg      IN  A    192.168.1.100  # UI de WireGuard vía NPM
   que wg-easy simplifica con su panel web y su API.
 - **Nginx Proxy Manager + BIND9:** NPM gestiona la CA propia y el certificado
   wildcard, y BIND9 resuelve los nombres internos; juntos centralizan la
-  exposición de servicios (HTTPS + WebSockets) en un único punto de entrada.
+  entrada HTTPS de las aplicaciones internas.
+- **Monitor externo:** al ejecutar Uptime Kuma en Google Cloud, el monitor y
+  Telegram quedan fuera del dominio de fallo del servidor y la conexión
+  doméstica. Tailscale mantiene privadas las comprobaciones y Cloudflare
+  publica únicamente las vistas previstas del monitor.
 
 ## Problemas encontrados
 
@@ -166,4 +212,4 @@ Accediendo directamente por IP (`192.168.1.90:8006`) la consola sí funcionaba, 
 
 ---
 
-*Última actualización: 08/10/2026*
+*Última actualización: 13/12/2026*

@@ -10,37 +10,38 @@ OpenMediaVault proporciona el almacenamiento centralizado del laboratorio. Centr
 
 ## Integración en la infraestructura
 
-- Desplegado en VM 106 (`nas.traore.home`, `192.168.1.106`)
+Los VMID y las direcciones de referencia se recogen en el
+[inventario de CoreLab](../architecture/network.md#esquema-de-ips).
+
+- Desplegado en una VM de Proxmox con el nombre `nas.traore.home`.
 - Gestiona dos pools ZFS en passthrough:
   - `storage`: de donde salen los shares SMB/CIFS consumidos por otros servicios (Immich, Nextcloud)
   - `backup`: dedicado en exclusiva a servir como destino de backups vía NFS
 
-![Configuración de pools](../../screenshots/openmediavault/pools.png)
-- Los servicios de aplicación (Immich, Nextcloud) acceden vía mount CIFS/SMB desde sus respectivas LXC (107 Immich, 108 Nextcloud)
-- Proxmox Backup Server (VM 109) accede al pool `backup` vía export NFS
+![Pools backup y storage en OpenMediaVault](../../screenshots/openmediavault/pools.png)
+- Los servicios de aplicación (Immich, Nextcloud) acceden vía mount CIFS/SMB desde los contenedores de Immich y Nextcloud.
+- Proxmox Backup Server accede al pool `backup` vía export NFS
 - Expuesto en NPM como `nas.traore.home`
 
 ## Recursos asignados
 
 | Recurso | Valor |
 |---------|------:|
-| **VM** | 106 |
 | **vCPU** | 2 |
 | **RAM** | 4 GB |
 | **Disco SO** | 32 GB |
 | **Almacenamiento** | Passthrough de 2 SSD |
-| **IP** | 192.168.1.106 |
 | **Hostname** | nas.traore.home |
 
 ```text
 Servicios (Immich, Nextcloud, ...)
      │
-     └── mount CIFS ──► OpenMediavault (VM 106, nas.traore.home)
+     └── mount CIFS ──► OpenMediaVault (nas.traore.home)
                               │
                               ├── pool ZFS `storage`
                               └── pool ZFS `backup`
                                         │
-                                        └── export NFS ──► Proxmox Backup Server (VM 109)
+                                        └── export NFS ──► Proxmox Backup Server
 ```
 
 
@@ -57,13 +58,10 @@ Servicios (Immich, Nextcloud, ...)
 
 ## Ejemplos
 ![Carpetas compartidas](../../screenshots/openmediavault/carpetas-compartidas.png)
-*Vista de las carpetas que estan compartidas actualmente*
+*Vista de las carpetas compartidas.*
 
 ![Configuración de una pool](../../screenshots/openmediavault/configuracion-pool.png)
 *Ejemplo de la creación de la pool storage*
-
-!q[Resumen de los pools](../../screenshots/openmediavault/discos.png)
-*Resumen de los pools configurados*
 
 ![Configuración de los discos](../../screenshots/openmediavault/discos.png)
 *Resumen de los discos configurados*

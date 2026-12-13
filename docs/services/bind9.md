@@ -12,12 +12,15 @@ Ya tenía experiencia previa con BIND9, así que fue una elección bastante dire
 
 ## Integración en la infraestructura
 
-- Desplegado en LXC 101 (Debian 12)
+Los VMID y las direcciones de referencia se recogen en el
+[inventario de CoreLab](../architecture/network.md#esquema-de-ips).
+
+- Desplegado en un contenedor Debian 12.
 - Gestiona la zona interna `traore.home`
 - AdGuard Home reenvía a BIND9 cualquier consulta que termine en `.traore.home`
 ![Configuración de DNS](../../screenshots/adguard/adguard-bind-configuration.png)
 - El resto de tráfico DNS lo resuelve AdGuard directamente contra el DNS público (Quad9)
-- Cada servicio de la infraestructura tiene su propio registro dentro de esta zona (ej. `adguard.traore.home`, `vaultwarden.traore.home`, `monitor.traore.home`...)
+- Cada servicio de la infraestructura tiene su propio registro dentro de esta zona (ej. `adguard.traore.home`, `vault.traore.home`, `monitor.traore.home`...)
 ![Configuración de DNS](../../screenshots/bind9/bind9-configuration.png)
 
 ```text
@@ -27,14 +30,14 @@ AdGuard Home
      └── resto de dominios → Quad9 (Internet)
 ```
 
-## Configuración 
+## Configuración
 
 - **Zona gestionada:** `traore.home`
-- **Registros:** un registro A por cada servicio desplegado, apuntando a la IP de su LXC correspondiente
+- **Registros:** los nombres servidos por Nginx Proxy Manager apuntan a la
+  entrada del proxy. El proxy envía cada solicitud al servicio correspondiente.
 - **Relación con el resto del stack:** Es el paso intermedio entre AdGuard Home (que decide qué reenviar) y la resolución final de cada nombre interno.
 
-## Ejemplos
+## Cómo lo verifiqué
 
-![Configuración de zona en BIND9](../../screenshots/bind9/nslookup.png)
-*Resolución con NPM*
-
+![Consulta DNS de un servicio interno](../../screenshots/bind9/nslookup.png)
+*Prueba histórica con `nslookup`: el nombre interno devuelve la dirección del proxy de aquella instalación.*

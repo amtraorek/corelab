@@ -4,19 +4,22 @@
 
 Prometheus es un sistema de monitorización que recolecta y almacena datos
 (CPU, RAM, disco, red...) de los servidores de mi infraestructura. Grafana se
-conecta a esos datos y los consigue transformar en dashboards visuales, permitiendo visualizar el estado de cada servidor con sus mètricas correspondientes.
+conecta a esos datos y los consigue transformar en dashboards visuales, permitiendo visualizar el estado de cada servidor con sus métricas correspondientes.
 
 ## Objetivo
 Uno de los principales dilemas a la hora del monitoraje fue elegir la herramienta correcta. Lo elegí principalmente por encima de **Zabbix** porque actualmente es la
 herramienta más usada para monitorización en entornos cloud y Kubernetes,
-tecnologías que están muy demandas a día de hoy. Tambíen cuenta con más soporte y una
-comunidad más activa que esta en crecimiento, lo que también facilita encontrar
-documentación y resolver problemas. 
+tecnologías que tienen mucha demanda a día de hoy. También cuenta con más soporte y una
+comunidad más activa que está en crecimiento, lo que también facilita encontrar
+documentación y resolver problemas.
 
 
 ## Integración en la infraestructura
 
-Desplegado en la LXC 105 (Debian 12), junto a los tres componentes del stack:
+Los VMID y las direcciónes de referencia se recogen en el
+[inventario de CoreLab](../architecture/network.md#esquema-de-ips).
+
+El stack se ejecuta en un contenedor Debian 12:
 
 - **Node Exporter** corre en la propia LXC y expone las métricas del sistema
   (CPU, RAM, disco, red) en el puerto 9100.
@@ -26,12 +29,13 @@ Desplegado en la LXC 105 (Debian 12), junto a los tres componentes del stack:
   dashboards, disponibles en el puerto 3000.
 
 El servicio está publicado a través de Nginx Proxy Manager con HTTPS, accesible
-en la direccion `monitor.traore.home`, usando el mismo certificado  interno que el
+en la dirección `monitor.traore.home`, usando el mismo certificado  interno que el
 resto de servicios del homelab.
 
-Actualmente monitoriza únicamente la propia LXC 105 mediante Node Exporter, y el nodo prinicpal `server`; aún falta añadir Node Exporter al resto de LXCs para tener visibilidad de toda la infraestructura, y un exporter específico para el propio nodo Proxmox (PVE Exporter).
+La configuración descrita incluye la propia LXC del stack y el nodo
+Proxmox `server`. La lista vigente de destinos se verifica en Prometheus.
 
-## Configuración 
+## Configuración
 
 - **Dashboard importado:** [Node Exporter Full (ID 1860)](https://grafana.com/grafana/dashboards/1860),
   el dashboard de referencia de la comunidad para visualizar métricas de
@@ -40,9 +44,14 @@ Actualmente monitoriza únicamente la propia LXC 105 mediante Node Exporter, y e
 
 
 
+## Cómo lo verifiqué
+
+La captura muestra que Grafana recibió métricas del nodo y de sus invitados
+en el momento de la prueba. Para registrar la cobertura actual, revisar
+**Status → Targets** en Prometheus y anotar el nombre de cada destino, el
+exportador y si aparece como `UP`.
+
 ## Ejemplos
 
-![Dashboard de Node Exporter Full en Grafana](../../screenshots/prometheus-grafana/dashboard.png)
-*Dashboard "Proxmox via Prometheus" mostrando recursos utilizados por cada contenedor (LXC) y máquina virtual (VM/qemu)*
-
-#
+![Panel Proxmox via Prometheus en Grafana](../../screenshots/prometheus-grafana/dashboard.png)
+*Captura histórica de «Proxmox via Prometheus» con métricas de los invitados y los VMID anteriores.*

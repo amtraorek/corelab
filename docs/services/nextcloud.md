@@ -10,7 +10,10 @@ Buscaba una alternativa self-hosted a Google Drive que permitiera sincronizació
 
 ## Integración en la infraestructura
 
-- Desplegado en LXC 108 (hostname `nextcloud`), en modo **privilegiada** con nesting/keyctl activados, necesario para que funcionara el mount CIFS del share NAS junto con Docker.
+Los VMID y las direcciones de referencia se recogen en el
+[inventario de CoreLab](../architecture/network.md#esquema-de-ips).
+
+- Desplegado en un LXC (hostname `nextcloud`), en modo **privilegiado** con nesting/keyctl activados, necesario para que funcionara el mount CIFS del share NAS junto con Docker.
 
  ![Privilegios](../../screenshots/nextcloud/privilegios.png)
 
@@ -18,21 +21,21 @@ Buscaba una alternativa self-hosted a Google Drive que permitiera sincronizació
 
  ![Privilegios](../../screenshots/nextcloud/docker-containers.png)
 
-- Almacenamiento en el pool ZFS `storage` de OpenMediavault (VM 106, `nas.traore.home`), a través del share compartido `nextcloud`
-- Nextcloud Office vía un contenedor Collabora Online independiente (`collabora`, imagen `collabora/code`) en la red Docker `root_nextcloud-net`, publicado en `192.168.1.108:9980` y expuesto por NPM como `office.traore.home`
+- Almacenamiento en el pool ZFS `storage` de [OpenMediaVault](openmediavault.md) (`nas.traore.home`), a través del share compartido `nextcloud`
+- Nextcloud Office vía un contenedor Collabora Online independiente (`collabora`, imagen `collabora/code`) en la red Docker `root_nextcloud-net`, publicado en el puerto `9980` del LXC y expuesto por NPM como `office.traore.home`
 
 ```text
 Dispositivos (web/desktop/móvil)
      │
-     └── drive.traore.home ──► LXC 108 (nextcloud-app + redis + mariadb)
+     └── drive.traore.home ──► Nextcloud (app + Redis + MariaDB)
                                         │
-                                        ├── share SMB `nextcloud` ──► pool ZFS `storage` (NAS, VM 106)
+                                        ├── share SMB `nextcloud` ──► pool ZFS `storage` (OpenMediaVault)
                                         └── office.traore.home ──► collabora (Docker, root_nextcloud-net)
 ```
 
-## Configuración 
+## Configuración
 
-- **LXC:** 108, privilegiada, nesting/keyctl activados
+- **LXC:** privilegiado, nesting/keyctl activados
 - **Contenedores:** nextcloud-app, nextcloud-redis (redis:alpine), nextcloud-db (mariadb:10.11), puerto 8080
 - **Office:** Collabora Online, puerto 9980, expuesto vía NPM con verificación de certificado backend desactivada
 
@@ -42,10 +45,17 @@ Dispositivos (web/desktop/móvil)
 ## Incidencias y soluciones
 
 - **CODE embebido (richdocumentscode) descartado:** fallaba por problemas de socket dentro de Docker. Se optó por un contenedor Collabora Online separado, que sí funcionó.
-- **Mount CIFS no persistente:** el share SMB del NAS no estaba en `/etc/fstab`, así que no sobrevivía a reinicios de la LXC. Esto causaba el error "carpeta de datos inválida" al perderse el mount. Solución definitiva pendiente: añadir la entrada a fstab con `_netdev`. (Ver documentación de error compartida con Immich, que presenta el mismo problema.)
+- **Mount CIFS no persistente:** el share SMB del NAS no estaba en `/etc/fstab`, así que no sobrevivía a reinicios de la LXC. Esto causaba el error "carpeta de datos inválida" al perderse el mount. Véase la [incidencia compartida con Immich](immich.md#incidencias-encontradas).
+
+## Cómo lo verifiqué
+
+Nextcloud está operativo según la confirmación del 13/12/2026. La captura
+de Collabora muestra la edición de un documento DOCX. Queda pendiente
+registrar si, después de reiniciar el LXC, el recurso CIFS sigue
+montado y Nextcloud puede abrir un archivo existente y guardar uno de prueba.
 
 ## Ejemplos
 ![Documentos](../../screenshots/nextcloud/ejemplo-edicion.png)
-*Ejemplo de edición de documentos (docx) tras la implementación de Collabora*ç
+*Ejemplo de edición de documentos (docx) tras la implementación de Collabora*
 ![Carpetas](../../screenshots/nextcloud/ejemplo-carpeta.png)
-*Ejemplo de carpetas i subcarpetas creadas*
+*Ejemplo de carpetas y subcarpetas creadas*

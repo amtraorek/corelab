@@ -16,14 +16,14 @@ Evitar depender de un único punto de acceso remoto y simplificar la conexión d
 
 Tailscale se apoya en un nodo dedicado (`vpn-corelab`) dentro de la VLAN 40 (Acceso VPN), que anuncia como subredes accesibles tanto las VLANs internas del CoreLab como la LAN doméstica:
 
-- **Panel de administración (Machines):** lista los dispositivos dados de alta en el tailnet, cada uno con IP fija en el rango `100.100.x.x` propio de Tailscale, independiente del esquema de VLANs del homelab.
+- **Panel de administración (Machines):** lista los dispositivos dados de alta en el tailnet, cada uno con una dirección asignada por Tailscale, independiente del esquema de VLANs del homelab.
 - **vpn-corelab (subnet router / exit node):** nodo desplegado en el CoreLab con los roles `Subnets` y `Exit Node` habilitados; es el único punto que enruta tráfico entre el tailnet y las redes internas.
 - **DNS (AdGuard Home, `10.10.10.3`):** configurado como Global Nameserver con `Override DNS servers` activado, para que cualquier dispositivo del tailnet use AdGuard como resolver por defecto en lugar del DNS del proveedor de turno.
-- **MagicDNS (`tail011458.ts.net`):** activado sobre el dominio propio del tailnet, permitiendo referirse a cada máquina por su nombre corto en vez de por su IP `100.100.x.x`.
+- **MagicDNS (`tail011458.ts.net`):** activado sobre el dominio propio del tailnet, permitiendo referirse a cada máquina por su nombre corto en vez de por su dirección del tailnet.
 - **Subnet routes anunciadas por `vpn-corelab`:** `10.10.0.0/16` (VLANs internas: Core, Mini-SOC, Labs, VPN, Management) y `192.168.1.0/24` (LAN doméstica, para llegar a dispositivos que no están dados de alta como nodos Tailscale).
 
 ```text
-                    Tailnet (100.100.0.0/16, MagicDNS)
+                    Tailnet (MagicDNS)
                                 │
          ┌──────────────────────┼──────────────────────┬──────────────────────┐
          ▼                      ▼                      ▼                      ▼
@@ -43,11 +43,23 @@ Rutas anunciadas: 10.10.0.0/16                             Ruta anunciada: 192.1
 Labs, VPN, Management)
 ```
 
-Ambas rutas quedan pendientes de aprobación manual desde el panel de administración: hasta que no se aprueban, el tailnet no las usa aunque el nodo ya las esté anunciando. El aviso de *Key expiry* del panel indica además que, si la clave de `vpn-corelab` expira sin renovarse, el tráfico relayado hacia esas subredes se interrumpe hasta reautenticar el dispositivo — por ser el subnet router principal, conviene desactivar la expiración de clave en este nodo.
+Las redes anteriores son las anunciadas por el router de subred. Queda
+pendiente registrar cuáles aparecen aprobadas actualmente en la consola
+de Tailscale y revisar la caducidad de la clave del nodo.
+
+## Cómo lo verifiqué
+
+Desde la VM de [Uptime Kuma](uptime-kuma.md#ejemplos) se hizo un ping a la red
+privada con dos respuestas y 0 % de pérdida. La prueba confirma conectividad
+a ese destino. Para documentar la otra red y el estado de cada ruta hay que
+revisar la consola del tailnet y probar un destino dentro de cada subred.
 
 ## Problemas encontrados
 
-- Por defecto, Tailscale no fuerza todo el tráfico del cliente a pasar por el tailnet (sin full-tunnel activo), por lo que el uso de AdGuard como DNS solo aplica a las resoluciones, no al resto del tráfico saliente. Queda pendiente activar el enrutado completo para que, al conectar Tailscale, todo el tráfico pase también por AdGuard y quede monitorizado, con la excepción del dominio `*.iesthosicodina.cat` (aula virtual del instituto), que debe quedar fuera del túnel para poder seguir accediendo a clase con la VPN activa.
+- **DNS y salida a Internet:** está documentado el uso de AdGuard Home para
+  las consultas DNS. Queda pendiente probar por separado la salida a
+  Internet al seleccionar el nodo de salida y confirmar que el aula
+  virtual del instituto sigue accesible con la VPN activa.
 - Las ACLs de Tailscale todavía no están afinadas por tags (`admin` para acceso completo a Core, `family` limitado solo a Immich/Nextcloud); de momento el acceso es el mismo para todos los dispositivos del tailnet.
 
 ## Ejemplos

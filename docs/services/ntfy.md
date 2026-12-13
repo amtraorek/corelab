@@ -19,8 +19,14 @@ cuentas ni dependencias de proveedores externos.
 
 ## Problemas encontrados
 
-- Si el contenedor está detenido, NPM devuelve **502 Bad Gateway**: reactivalo
+- Si el contenedor está detenido, NPM devuelve **502 Bad Gateway**: reactívalo
   con `pct start 113`.
+
+## Cómo lo verifiqué
+
+La captura muestra la suscripción al tema `corelab` y un ejemplo de envío.
+Queda pendiente publicar un mensaje de prueba y registrar su recepción en
+un móvil suscrito al tema.
 
 ## Ejemplos
 

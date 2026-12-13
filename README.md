@@ -23,6 +23,8 @@
 ![Proxmox Backup Server](https://img.shields.io/badge/Proxmox_Backup_Server-E57000?style=flat&logo=proxmox&logoColor=white)
 ![Homarr](https://img.shields.io/badge/Homarr-0F0F0F?style=flat&logo=homarr&logoColor=white)
 ![ntfy](https://img.shields.io/badge/ntfy-478FCF?style=flat&logo=ntfy&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google_Cloud-4285F4?style=flat&logo=googlecloud&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat&logo=cloudflare&logoColor=white)
 
 ---
 
@@ -40,7 +42,6 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 - [Servicios desplegados](#servicios-desplegados)
 - [Monitorización externa](#monitorización-externa)
 - [Estructura del repositorio](#estructura-del-repositorio)
-- [Roadmap](#roadmap)
 
 ---
 
@@ -114,9 +115,9 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 | [Homarr](docs/services/homarr.md) | Panel de inicio centralizado | ✅ |
 | [ntfy](docs/services/ntfy.md) | Notificaciones push | ✅ |
 
-Cada servicio tiene su propia documentación en [`docs/services/`](docs/services/),
-explicando por qué se eligió, cómo se integra con el resto del laboratorio, y
-la utilidad dentro de la infraestructura.
+Cada servicio tiene su propia ficha en [`docs/services/`](docs/services/).
+Los VMID y las direcciones del homelab se recogen en el
+[inventario de CoreLab](docs/architecture/network.md#esquema-de-ips).
 
 ## Monitorización externa
 
@@ -126,6 +127,8 @@ conectividad. Cloudflare Access protege el panel de administración.
 
 [![Página pública de estado supervisada por Uptime Kuma](screenshots/uptime-kuma/estado-publico.png)](https://uptime.amtraorek.es/status/infraestructura)
 *Vista pública del estado de CoreLab, Red y Gestión, SecopsLab y VPN.*
+
+[Ver la página pública de estado](https://uptime.amtraorek.es/status/infraestructura)
 
 [Documentación del despliegue de Uptime Kuma](docs/services/uptime-kuma.md)
 
@@ -181,41 +184,6 @@ CoreLab/
 
 ---
 
-## Roadmap
-
-### Red y acceso
-
-- [x] AdGuard Home
-- [x] BIND9 — DNS interno (`traore.home`)
-- [x] Nginx Proxy Manager
-- [x] WireGuard — VPN
-- [x] Tailscale — VPN (contingencia)
-- [x] OPNsense — Firewall y Router
-
-### Identidad y seguridad
-
-- [x] Vaultwarden
-
-### Monitorización
-
-- [x] Uptime Kuma
-- [x] Prometheus + Grafana
-- [x] Speedtest Tracker
-- [x] Ntfy
-
-### Almacenamiento y multimedia
-
-- [x] OpenMediaVault
-- [x] Nextcloud
-- [x] Immich
-- [x] Proxmox Backup Server
-
-### Paneles
-
-- [x] Homarr
-
----
-
 <div align="center">
 
 **Última actualización:** 13/12/2026
@@ -228,6 +196,6 @@ CoreLab/
 
 ASIR Student / SMR Technician · IT Infrastructure · Systems Administration
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-amtraorek-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amtraorek/) [![Email](https://img.shields.io/badge/Email-amtraorek-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:amtraorek@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-amtraorek-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amtraorek/) [![Email](https://img.shields.io/badge/Email-amtraorek-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:amtraorek@gmail.com) [![Estado de CoreLab](https://img.shields.io/badge/Estado_de_CoreLab-25804F?style=flat&logo=uptimekuma&logoColor=white)](https://uptime.amtraorek.es/status/infraestructura)
 
 </div>
