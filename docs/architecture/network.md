@@ -22,19 +22,23 @@ flowchart TD
         FW --> SERVICIOS["VLAN internas y servicios de CoreLab"]
         SERVICIOS --> DNS["AdGuard Home y BIND9"]
         SERVICIOS --> NPM["Nginx Proxy Manager y aplicaciones internas"]
+        NPM -->|HTTP al puerto 8008| MENU["ProxMenux Monitor en el host server · 192.168.1.90"]
     end
 
     TS --> TSROUTER
+    INTERNO["Cliente interno"] -->|HTTPS a menu.traore.home| NPM
 ```
 
 El túnel publica el panel y la página de estado desde Google Cloud. Las
 comprobaciones salen de la VM y llegan al homelab por Tailscale. Así, la VM
 puede enviar alertas aunque se interrumpa la conexión doméstica.
 
-[Diagrama de la arquitectura actual de CoreLab (versión 4)](../../screenshots/network/corelab-diagram-version4.png).
+[Diagrama general de CoreLab (versión 4.1)](../../screenshots/network/corelab-diagram-version4.1.png).
 
-[Diagrama anterior del homelab](../../screenshots/network/corelab-diagram-version3.png),
-con la numeración de contenedores y las IP de aquella etapa.
+Versiones anteriores del diagrama general.
+
+- [Versión 4 · 13/12/2026](../../screenshots/network/corelab-diagram-version4.png).
+- [Versión 3](../../screenshots/network/corelab-diagram-version3.png).
 
 ## Segmentación
 
@@ -123,6 +127,7 @@ ns      IN  A    10.10.10.4
 router  IN  A    192.168.1.1    # Huawei BE3
 server  IN  A    192.168.1.100  # Proxmox vía NPM
 wg      IN  A    192.168.1.100  # UI de WireGuard vía NPM
+menu    IN  A    192.168.1.100  # ProxMenux Monitor vía NPM
 ```
 
 - El resto de consultas salen filtrados hacia Quad9 (`94.140.14.14`). La zona
@@ -148,6 +153,9 @@ wg      IN  A    192.168.1.100  # UI de WireGuard vía NPM
 - **Métricas internas:** [Prometheus y Grafana](../services/prometheus-grafana.md)
   se ejecutan en el LXC 110. Recogen y muestran métricas de los destinos
   configurados en Prometheus.
+- **Estado del hipervisor:** [ProxMenux Monitor](../services/proxmenux.md)
+  se ejecuta en el nodo `server` y muestra sus métricas, hardware y
+  topología de red. Se accede por `menu.traore.home` a través del proxy interno.
 - **Disponibilidad desde Internet:** [Uptime Kuma](../services/uptime-kuma.md)
   se ejecuta en `corelab-monitor`, una VM de Compute Engine en
   `us-central1-a`. Hace comprobaciones HTTP(S), Ping o TCP según el

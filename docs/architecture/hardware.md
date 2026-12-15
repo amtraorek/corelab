@@ -9,7 +9,7 @@
 | **RAM** | 32 GB DDR4 de 3200 MHz (2 × 16 GB, doble canal) |
 | **Almacenamiento Principal** | 512 GB NVMe Micron PCIe 3x4 |
 | **Almacenamiento secundario** | 500 GB SSD Goldenfir + 480 GB SSD Netac |
-| **Hipervisor** | Proxmox VE 9.2 |
+| **Hipervisor** | Proxmox VE 9.3.1 |
 
 ## Por qué elegí este hardware
 
@@ -33,7 +33,7 @@ Elegí 32GB de RAM pensando en los distintos servicios que tengo previsto ir añ
 *Interior del HP ProDesk 600 G4 Mini*
 
 ![Resumen de recursos en Proxmox](../../screenshots/hardware/proxmox-overview.png)
-*Uso de CPU, RAM y disco del nodo con todos los LXC en marcha*
+*Uso de CPU, memoria y disco del nodo `server` en Proxmox VE 9.3.1.*
 
 ## Dificultades y problemas
 
@@ -43,4 +43,4 @@ La otra gran dificultad fue conseguir 32GB de RAM. Debido a la fuerte demanda de
 
 ---
 
-*Última actualización: 13/12/2026*
+*Última actualización: 15/12/2026*

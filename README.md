@@ -54,7 +54,7 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 | **RAM** | 32 GB DDR4 3200MHz (2x16GB Dual Channel) |
 | **Almacenamiento Principal** | 512 GB NVMe Micron PCIe 3x4 |
 | **Almacenamiento secundario** | 500 GB SSD Goldenfir + 480 GB SSD Netac |
-| **Hipervisor** | Proxmox VE 9.2 |
+| **Hipervisor** | Proxmox VE 9.3.1 |
 
 <p align="center">
   <img src="screenshots/hardware/prodesk-exterior.png" alt="Exterior del HP ProDesk" width="32%" />
@@ -62,8 +62,8 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
   <img src="screenshots/hardware/discos-duros-prodesk.png" alt="Discos del HP ProDesk" width="32%" />
 </p>
 
-![Resumen Proxmox](screenshots/hardware/proxmox-overview.png)
-*Resumen del hipervisor*
+![Resumen de CPU, memoria y almacenamiento del nodo server en Proxmox VE 9.3.1](screenshots/hardware/proxmox-overview.png)
+*Uso de CPU, memoria y disco del nodo `server` en Proxmox VE 9.3.1.*
 
 ---
 
@@ -72,7 +72,7 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 - **1 nodo Proxmox VE**
 - **13 contenedores LXC**
 - **3 máquinas virtuales**
-- **16 servicios documentados**
+- **17 servicios documentados**
 - **2 pools de almacenamiento (storage y backup)**
 - **Backups diarios mediante Proxmox Backup Server**
 
@@ -83,12 +83,16 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 
 ## Arquitectura
 
-[![Arquitectura actual de CoreLab, versión 4](screenshots/network/corelab-diagram-version4.png)](screenshots/network/corelab-diagram-version4.png)
-*Arquitectura del homelab y monitorización externa · Versión 4 · 13/12/2026.*
+[![Arquitectura de CoreLab con monitorización externa y acceso interno a ProxMenux](screenshots/network/corelab-diagram-version4.1.png)](screenshots/network/corelab-diagram-version4.1.png)
+*Arquitectura del homelab y monitorización externa · Versión 4.1 · 15/12/2026.*
 
 AdGuard Home y BIND9 resuelven el dominio interno `traore.home`. Nginx Proxy
 Manager da acceso a los servicios internos mediante HTTPS con un certificado
 wildcard autofirmado.
+
+**ProxMenux Monitor** se ejecuta en el **host de virtualización** `server` del
+diagrama. Nginx Proxy Manager recibe las peticiones a `https://menu.traore.home`
+y las reenvía a `http://192.168.1.90:8008`. [Ficha de ProxMenux](docs/services/proxmenux.md).
 
 Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 
@@ -107,6 +111,7 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 | [Uptime Kuma](docs/services/uptime-kuma.md) | Monitorización externa de disponibilidad | ✅ |
 | [Vaultwarden](docs/services/vaultwarden.md) | Gestor de contraseñas autoalojado | ✅ |
 | [Prometheus + Grafana](docs/services/prometheus-grafana.md) | Monitorización de métricas y dashboards | ✅ |
+| [ProxMenux](docs/services/proxmenux.md) | Administración y monitorización del nodo Proxmox VE | ✅ |
 | [Speedtest Tracker](docs/services/speedtest.md) | Monitorización de velocidad de red | ✅ |
 | [OpenMediaVault](docs/services/openmediavault.md) | Almacenamiento NAS centralizado (SMB/NFS) | ✅ |
 | [Immich](docs/services/immich.md) | Gestión y copia de seguridad de fotografías | ✅ |
@@ -118,6 +123,9 @@ Más detalle en [`docs/architecture/network.md`](docs/architecture/network.md).
 Cada servicio tiene su propia ficha en [`docs/services/`](docs/services/).
 Los VMID y las direcciones del homelab se recogen en el
 [inventario de CoreLab](docs/architecture/network.md#esquema-de-ips).
+
+[![Vista General de ProxMenux Monitor con las métricas del nodo server](screenshots/proxmenux/panel-general.png)](docs/services/proxmenux.md#verificación)
+*ProxMenux Monitor muestra el historial de CPU y RAM, la temperatura y las VM y LXC activos.*
 
 ## Monitorización externa
 
@@ -150,6 +158,7 @@ CoreLab/
 │       ├── uptime-kuma.md
 │       ├── vaultwarden.md
 │       ├── prometheus-grafana.md
+│       ├── proxmenux.md
 │       ├── immich.md
 │       ├── nextcloud.md
 │       ├── openmediavault.md
@@ -169,6 +178,7 @@ CoreLab/
 │   ├── uptime-kuma/
 │   ├── vaultwarden/
 │   ├── prometheus-grafana/
+│   ├── proxmenux/
 │   ├── immich/
 │   ├── nextcloud/
 │   ├── openmediavault/
@@ -186,7 +196,7 @@ CoreLab/
 
 <div align="center">
 
-**Última actualización:** 13/12/2026
+**Última actualización:** 15/12/2026
 
 ---
 
