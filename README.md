@@ -194,9 +194,18 @@ CoreLab/
 
 ---
 
+## Roadmap
+
+Siguientes pasos a implementar:
+
+- [ ] Automatizar la configuración y administración de la infraestructura con Ansible.
+- [ ] Implementar copias de seguridad en la nube.
+
+---
+
 <div align="center">
 
-**Última actualización:** 15/12/2026
+**Última actualización:** 20/12/2026
 
 ---
 
