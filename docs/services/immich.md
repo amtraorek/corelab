@@ -6,7 +6,7 @@ Immich es una plataforma self-hosted de gestión y backup de fotos y vídeos, pe
 
 ## Objetivo
 
-Buscaba una alternativa self-hosted a Google Photos que permitiera subida automática desde móvil, dependiendo de mi hardware y poder más capacidad de almacenamiento.
+Quería dejar de depender de Google Photos y poder subir las fotos del móvil automáticamente al NAS de casa.
 ## Integración en la infraestructura
 
 Los VMID y las direcciones de referencia se recogen en el
@@ -26,12 +26,10 @@ Dispositivos (móvil/web)
 ```
 
 ## Configuración
-- **Despliegue:** Despliegue dentro del contenedor, en Docker.
+- **Despliegue:** Docker dentro del LXC.
 
  ![Contenedores desplegados con docker](../../screenshots/immich/docker-containers.png)
-- **RAM:** 4 GiB en la captura histórica de Grafana. La ficha anterior
-  mencionaba una ampliación a 16 GB durante la importación inicial. Queda
-  pendiente confirmar en Proxmox la asignación actual.
+- **RAM:** 4 GiB en la captura de Grafana. Durante la importación inicial llegué a ampliar la memoria a 16 GB. Me falta comprobar la asignación actual en Proxmox.
 - **Almacenamiento:** share SMB `immich` sobre pool ZFS `storage`
 - **Acceso:** red interna + WireGuard
 
@@ -51,12 +49,7 @@ El almacenamiento de Immich y Nextcloud vive en shares SMB del NAS ([OpenMediaVa
 
 ## Cómo lo verifiqué
 
-Immich está operativo según la confirmación del 13/12/2026. Las capturas
-muestran la biblioteca y las estadísticas. Queda pendiente registrar el
-resultado de la comprobación del montaje CIFS después de
-reiniciar el contenedor. En esa prueba hay que verificar que el montaje
-apunta al recurso SMB, que Docker arranca con ese almacenamiento disponible
-y que una foto existente se puede abrir. Véase también la
+El 13/12/2026 comprobé que podía acceder a Immich y a la biblioteca de fotos. Me falta reiniciar el LXC y comprobar que el recurso SMB se monta automáticamente, que Docker arranca y que puedo abrir una foto existente. Véase también la
 [incidencia de Nextcloud](nextcloud.md#incidencias-y-soluciones).
 
 ## Ejemplos

@@ -7,8 +7,7 @@ de descarga, subida, latencia y otras métricas del enlace de fibra de CoreLab.
 
 ## Objetivo
 
-Comprobar la velocidad de la conexión a lo largo del tiempo y detectar caídas
-puntuales o degradación del rendimiento mediante los resultados históricos.
+Quería comprobar si la velocidad de mi conexión se mantiene durante el día y tener un histórico para detectar bajadas de rendimiento.
 
 ## Integración en la infraestructura
 

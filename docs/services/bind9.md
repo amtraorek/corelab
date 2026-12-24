@@ -8,7 +8,7 @@ lugar de tener que recordar las direcciones IP y sus puertos.
 
 ## Objetivo
 
-Ya tenía experiencia previa con BIND9, así que fue una elección bastante directa. Además es el servidor DNS más extendido a nivel profesional para gestionar zonas propias, con años de uso en producción en todo tipo de entornos (desde redes pequeñas hasta ISPs) y muchísima documentación disponible. También quería aprovechar para manejar una zona DNS real, en vez de quedarme solo con las reglas de reescritura simples que ofrece AdGuard Home.
+Ya había trabajado con BIND9 y quería practicar con una zona DNS propia en lugar de limitarme a las reglas de reescritura de AdGuard Home.
 
 ## Integración en la infraestructura
 
@@ -19,7 +19,7 @@ Los VMID y las direcciones de referencia se recogen en el
 - Gestiona la zona interna `traore.home`
 - AdGuard Home reenvía a BIND9 cualquier consulta que termine en `.traore.home`
 ![Configuración de DNS](../../screenshots/adguard/adguard-bind-configuration.png)
-- El resto de tráfico DNS lo resuelve AdGuard directamente contra el DNS público (Quad9)
+- El resto de tráfico DNS lo resuelve AdGuard directamente contra el DNS público
 - Cada servicio de la infraestructura tiene su propio registro dentro de esta zona (ej. `adguard.traore.home`, `vault.traore.home`, `monitor.traore.home`...)
 ![Configuración de DNS](../../screenshots/bind9/bind9-configuration.png)
 
@@ -27,7 +27,7 @@ Los VMID y las direcciones de referencia se recogen en el
 AdGuard Home
      │
      ├── *.traore.home ──► BIND9 (resuelve la zona interna)
-     └── resto de dominios → Quad9 (Internet)
+     └── resto de dominios → DNS público (Internet)
 ```
 
 ## Configuración

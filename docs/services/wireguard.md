@@ -7,8 +7,7 @@ WireGuard desplegado mediante [wg-easy](https://github.com/wg-easy/wg-easy)
 dedicado (`vpn-wireguard`, VMID 402) en la VLAN 40 (Acceso VPN). Es la vía
 principal de acceso remoto al CoreLab: el túnel concede a los clientes IP
 dentro de `10.8.0.0/24` y enruta el tráfico completo (*full tunnel*) a través
-de la conexión doméstica, quedando expuesto al exterior únicamente el puerto
-**UDP 51820**.
+de la conexión doméstica, con el puerto **UDP 51820** publicado para el túnel. La exposición de otros puertos del router está pendiente de revisión.
 
 ## Objetivo
 
@@ -18,9 +17,7 @@ de la conexión doméstica, quedando expuesto al exterior únicamente el puerto
 2. **Gestión sin CLI:** administrar peers desde una interfaz web (crear,
    revocar, ver tráfico, exportar configuración y QR) en lugar de editando
    `wg0.conf` a mano.
-3. **Exposición mínima:** solo el puerto UDP del túnel queda visible en
-   Internet; la UI de administración se publica únicamente en el dominio
-   interno `wg.traore.home` a través de Nginx Proxy Manager con HTTPS forzado.
+3. **Acceso a la gestión:** publiqué la interfaz de wg-easy en el dominio interno `wg.traore.home`, mediante Nginx Proxy Manager y HTTPS. El puerto del túnel es UDP 51820.
 
 ## Integración en la infraestructura
 
@@ -115,10 +112,7 @@ de la conexión doméstica, quedando expuesto al exterior únicamente el puerto
 
 ## Cómo lo verifiqué
 
-La lista de clientes muestra un intercambio reciente (*handshake*) y
-tráfico registrado para un peer. Para una prueba de acceso completa,
-comprobar desde una red externa que el cliente abre un servicio interno y
-registrar el resultado.
+En la lista de clientes pude ver un *handshake* reciente y tráfico registrado. Me falta comprobar desde una red externa que puedo abrir un servicio interno a través del túnel y dejar constancia del resultado.
 
 ## Ejemplos
 

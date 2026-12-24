@@ -2,7 +2,7 @@
 
 ## Descripción
 
-Nextcloud es una plataforma self-hosted de almacenamiento y sincronización de archivos, pensada como alternativa a Google Drive. La utilizo para centralizar mis archivos y dejar de depender de servicios de terceros.
+Uso Nextcloud para guardar y sincronizar mis archivos en mi propio servidor como alternativa a Google Drive.
 
 ## Objetivo
 
@@ -49,10 +49,7 @@ Dispositivos (web/desktop/móvil)
 
 ## Cómo lo verifiqué
 
-Nextcloud está operativo según la confirmación del 13/12/2026. La captura
-de Collabora muestra la edición de un documento DOCX. Queda pendiente
-registrar si, después de reiniciar el LXC, el recurso CIFS sigue
-montado y Nextcloud puede abrir un archivo existente y guardar uno de prueba.
+El 13/12/2026 comprobé Nextcloud y pude editar un DOCX con Collabora, como se ve en la captura. Me falta probar que, después de reiniciar el LXC, el recurso CIFS sigue montado y puedo abrir y guardar archivos.
 
 ## Ejemplos
 ![Documentos](../../screenshots/nextcloud/ejemplo-edicion.png)

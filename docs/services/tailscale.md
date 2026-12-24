@@ -49,10 +49,7 @@ de Tailscale y revisar la caducidad de la clave del nodo.
 
 ## Cómo lo verifiqué
 
-Desde la VM de [Uptime Kuma](uptime-kuma.md#ejemplos) se hizo un ping a la red
-privada con dos respuestas y 0 % de pérdida. La prueba confirma conectividad
-a ese destino. Para documentar la otra red y el estado de cada ruta hay que
-revisar la consola del tailnet y probar un destino dentro de cada subred.
+Desde la VM de [Uptime Kuma](uptime-kuma.md#ejemplos) hice un ping a un equipo de la red privada: recibí dos respuestas y un 0 % de pérdida. He comprobado el acceso a ese equipo, pero me falta revisar las rutas aprobadas en Tailscale y probar un destino de cada subred.
 
 ## Problemas encontrados
 

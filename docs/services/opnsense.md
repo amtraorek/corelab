@@ -56,10 +56,7 @@ segmentos internos.
   | 81/tcp | `10.10.10.5:81` | Interfaz de NPM |
   | 51820/udp | `10.10.40.2:51820` | wg-easy (VPN WireGuard) |
 
-- **Reglas de filtrado:** política por defecto de denegación; se permiten
-  SSH/ICMP (reglas flotantes), acceso a la GUI del cortafuegos (puerto
-  `8443`), salida general de las VLANs `Corelab` y `VPN`, y UDP `51820`
-  hacia wg-easy en la WAN.
+- **Reglas de filtrado:** política por defecto de denegación, con excepciones para la gestión y el tráfico permitido. La captura original muestra reglas flotantes de SSH e ICMP; las desactivé el 24/12/2026 al corregir el aislamiento IPv4 de Labs (VLAN 30). Dejé el acceso necesario a DNS, Wazuh y a Internet. Véase [arquitectura de red](../architecture/network.md#segmentación).
 - **Servicios locales:** `dnsmasq` (resolución/forward DNS), `ntpd`
   (hora), NetFlow y Syslog-ng (informes y registro).
 - **GUI de administración:** `http://192.168.1.100:8443` (HTTP, puerto
@@ -74,8 +71,7 @@ segmentos internos.
   interno hacia la IP pública se traduzca igual que el entrante desde
   Internet; verificado con `tcpdump` en el servidor wg-easy.
 - **Bypass del DNS filtrado:** cualquier cliente que apuntara a un DNS
-  público ignoraría AdGuard Home. Se evitó con reglas *rdr* de puerto 53
-  (tcp/udp) hacia `10.10.10.3` en todas las interfaces.
+  público ignoraría AdGuard Home. Redirigí las consultas DNS convencionales (TCP/UDP 53) a `10.10.10.3` con reglas *rdr*. No he verificado el bloqueo de DoH/DoT.
 - **GUI sin TLS:** la web de administración escucha en el puerto `8443`
   con HTTP (no HTTPS). Al probar `https://…:443` la conexión fallaba
   (`wrong version number`); la ruta correcta es

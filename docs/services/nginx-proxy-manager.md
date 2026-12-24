@@ -2,9 +2,7 @@
 
 ## Descripción
 
-Nginx Proxy Manager (NPM) es un proxy inverso con interfaz web que gestiona
-el acceso a todos los servicios de mi homelab a través de un único punto
-de entrada, aplicando HTTPS (TLS) a cada uno de ellos para que tengan seguridad.
+Uso Nginx Proxy Manager (NPM) como proxy inverso para acceder a las aplicaciones web internas mediante HTTPS, en lugar de recordar las IP y puertos de cada servicio.
 
 ## Objetivo
 

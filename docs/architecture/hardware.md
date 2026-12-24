@@ -1,5 +1,7 @@
 # Hardware — CoreLab
 
+La distribución de redes y servicios del nodo está en la [arquitectura de red](network.md).
+
 ## Equipo
 
 | Componente | Detalle |
@@ -21,7 +23,7 @@ Opté por un **i7-8700T** para aprovechar 6 núcleos y 12 hilos, más potencia q
 Reutilicé un NVMe como disco principal del sistema. Los dos SSD secundarios se
 dedican al almacenamiento de datos y a las copias de seguridad.
 
-Elegí 32GB de RAM pensando en los distintos servicios que tengo previsto ir añadiendo a futuro, dejando margen de crecimiento.
+Elegí 32 GB de RAM para poder añadir más servicios sin quedarme corto de memoria.
 
 
 ## Imágenes
@@ -39,8 +41,8 @@ Elegí 32GB de RAM pensando en los distintos servicios que tengo previsto ir añ
 
 La principal dificultad a la hora de decidir el hardware fue encontrar un modelo con una CPU de 6 núcleos, necesaria para poder correr varios servicios simultáneamente sin quedarme corto de potencia.
 
-La otra gran dificultad fue conseguir 32GB de RAM. Debido a la fuerte demanda de memoria RAM por parte de los centros de datos (CPD) para IA, el precio subió bastante, lo que me obligó a pasar varias semanas buscando en el mercado de segunda mano hasta encontrar un módulo a buen precio.
+También me costó conseguir los 32 GB de RAM a un precio que me encajara. Estuve varias semanas buscando en el mercado de segunda mano hasta encontrar un módulo a buen precio.
 
 ---
 
-*Última actualización: 15/12/2026*
+*Última actualización: 25/12/2026*

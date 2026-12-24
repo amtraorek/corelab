@@ -1,4 +1,4 @@
-# OpenMediavault
+# OpenMediaVault
 
 ## Descripción
 
@@ -6,7 +6,7 @@ OpenMediavault (OMV) es un sistema de gestión de almacenamiento en red (NAS) ba
 
 ## Objetivo
 
-OpenMediaVault proporciona el almacenamiento centralizado del laboratorio. Centraliza los volúmenes utilizados por los distintos servicios y separa el almacenamiento de los contenedores LXC, facilitando la administración, las copias de seguridad y la futura ampliación del sistema.
+Quería separar los archivos y las fotografías del disco donde tengo los LXC. Por eso conecté dos SSD a OMV: uno para datos y otro para las copias de seguridad de Proxmox.
 
 ## Integración en la infraestructura
 

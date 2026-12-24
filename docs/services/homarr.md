@@ -8,9 +8,7 @@ integraciones.
 
 ## Objetivo
 
-Tener un único punto de entrada para abrir los servicios internos y consultar
-su estado sin entrar en cada aplicación. Cada integración usa sus propias
-credenciales. Homarr ocupa el lugar que se había previsto para Homepage.
+Quería tener todos los enlaces a los servicios en un mismo panel. Al principio tenía previsto usar Homepage, pero acabé desplegando Homarr e integrándolo con Proxmox e Immich.
 
 ## Integración en la infraestructura
 

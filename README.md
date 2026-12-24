@@ -30,7 +30,9 @@
 
 ## Descripción
 
-CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraestructura self-hosted sobre mi propio hardware. Su objetivo es construir un entorno real para aprender y experimentar con administración de sistemas, redes, monitorización y seguridad, documentando cada decisión técnica y la integración de todos los servicios.
+CoreLab es mi homelab personal. Lo monté sobre Proxmox VE para practicar administración de sistemas, redes y almacenamiento con servicios que uso en casa. Aquí documento cómo los he desplegado, los problemas que he encontrado y las decisiones que he tomado.
+
+La monitorización de seguridad con Wazuh y las investigaciones de Threat Hunting las documento por separado en [SecOps Lab](https://github.com/amtraorek/secops-lab).
 
 ---
 
@@ -42,10 +44,13 @@ CoreLab es mi homelab personal, donde diseño, despliego y mantengo una infraest
 - [Servicios desplegados](#servicios-desplegados)
 - [Monitorización externa](#monitorización-externa)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Roadmap](#roadmap)
 
 ---
 
 ## Hardware
+
+[Detalles del hardware y por qué lo elegí](docs/architecture/hardware.md).
 
 | Componente | Detalle |
 |---|---|
@@ -198,14 +203,15 @@ CoreLab/
 
 Siguientes pasos a implementar:
 
-- [ ] Automatizar la configuración y administración de la infraestructura con Ansible.
+
+- [ ] Automatizar la configuración y administración de la infraestructura con **Ansible**.
 - [ ] Implementar copias de seguridad en la nube.
 
 ---
 
 <div align="center">
 
-**Última actualización:** 20/12/2026
+**Última actualización:** 25/12/2026
 
 ---
 
@@ -215,6 +221,6 @@ Siguientes pasos a implementar:
 
 ASIR Student / SMR Technician · IT Infrastructure · Systems Administration
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-amtraorek-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amtraorek/) [![Email](https://img.shields.io/badge/Email-amtraorek-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:amtraorek@gmail.com) [![Estado de CoreLab](https://img.shields.io/badge/Estado_de_CoreLab-25804F?style=flat&logo=uptimekuma&logoColor=white)](https://uptime.amtraorek.es/status/infraestructura)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-amtraorek-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amtraorek/) [![Email](https://img.shields.io/badge/Email-amtraorek-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:amtraorek@gmail.com) [![Estado de CoreLab](https://img.shields.io/badge/Estado_de_CoreLab-25804F?style=flat&logo=uptimekuma&logoColor=white)](https://uptime.amtraorek.es/status/infraestructura) [![Web](https://img.shields.io/badge/Web-amtraorek.es-121821?style=flat)](https://www.amtraorek.es/)
 
 </div>

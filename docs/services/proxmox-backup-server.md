@@ -6,7 +6,7 @@ Proxmox Backup Server (PBS) es la solución oficial de Proxmox para backups incr
 
 ## Objetivo
 
-Necesitaba backups reales del homelab, no solo snapshots locales en el mismo disco del host. PBS permite backups incrementales con deduplicación (ahorra mucho espacio frente a copias completas), verificación de integridad, y separación física del almacenamiento de backup respecto al almacenamiento de producción, todo integrado nativamente con Proxmox VE sin herramientas de terceros.
+Necesitaba copias de seguridad fuera del disco principal para recuperar una máquina si falla. Elegí PBS porque se integra con Proxmox VE y permite ahorrar espacio con backups incrementales y deduplicación. Los dos discos siguen en el mismo equipo físico, por lo que también me falta una copia externa.
 
 ## Integración en la infraestructura
 
@@ -64,24 +64,6 @@ Proxmox VE (server) ──backup job──► Proxmox Backup Server
 - **`EPERM: Operation not permitted` al crear el datastore en PBS**: el export de OMV tenía `root_squash` activo por defecto, impidiendo que PBS (que opera como root) creara la estructura de carpetas del datastore. Solucionado añadiendo `no_root_squash` a las opciones extra del share NFS en OMV.
 
 ![Error no root squash](../../screenshots/proxmox-backup-server/error_no_root_squash.png)
-
-## Prueba de restauración
-
-**Estado:** pendiente de ejecutar. Las capturas demuestran que se
-configuraron y ejecutaron copias.
-
-1. Elegir una copia de un LXC o una VM de prueba en `pbs-corelab` y anotar
-   la fecha de la copia.
-2. Restaurar en un VMID libre y en almacenamiento de prueba, con el arranque
-   automático desactivado. Mantener la copia aislada de la red de producción
-   para evitar direcciones duplicadas.
-3. Arrancar la copia desde la consola. Verificar que abre un archivo conocido
-   y, si aplica, que el servicio esperado arranca. Comprobar por separado
-   cualquier dato que dependa de un montaje externo.
-4. Anotar la fecha de la prueba, la copia usada, el VMID de destino, la
-   duración y el resultado. Adjuntar la evidencia al registro de la prueba.
-
-Referencia: [Guía de administración de Proxmox VE, sección Backup and Restore](https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf).
 
 ## Ejemplos
 

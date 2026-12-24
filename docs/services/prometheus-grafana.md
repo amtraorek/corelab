@@ -7,16 +7,12 @@ Prometheus es un sistema de monitorización que recolecta y almacena datos
 conecta a esos datos y los consigue transformar en dashboards visuales, permitiendo visualizar el estado de cada servidor con sus métricas correspondientes.
 
 ## Objetivo
-Uno de los principales dilemas a la hora del monitoraje fue elegir la herramienta correcta. Lo elegí principalmente por encima de **Zabbix** porque actualmente es la
-herramienta más usada para monitorización en entornos cloud y Kubernetes,
-tecnologías que tienen mucha demanda a día de hoy. También cuenta con más soporte y una
-comunidad más activa que está en crecimiento, lo que también facilita encontrar
-documentación y resolver problemas.
+También valoré Zabbix, pero elegí Prometheus y Grafana porque quería aprender a trabajar con métricas y dashboards, herramientas que me interesan de cara a entornos cloud y Kubernetes.
 
 
 ## Integración en la infraestructura
 
-Los VMID y las direcciónes de referencia se recogen en el
+Los VMID y las direcciones de referencia se recogen en el
 [inventario de CoreLab](../architecture/network.md#esquema-de-ips).
 
 El stack se ejecuta en un contenedor Debian 12:
@@ -46,10 +42,7 @@ Proxmox `server`. La lista vigente de destinos se verifica en Prometheus.
 
 ## Cómo lo verifiqué
 
-La captura muestra que Grafana recibió métricas del nodo y de sus invitados
-en el momento de la prueba. Para registrar la cobertura actual, revisar
-**Status → Targets** en Prometheus y anotar el nombre de cada destino, el
-exportador y si aparece como `UP`.
+En la captura se ven las métricas de Proxmox y de las máquinas en Grafana. Para saber qué equipos se están monitorizando ahora, me falta revisar **Status → Targets** en Prometheus y comprobar cuáles aparecen como `UP`.
 
 ## Ejemplos
 

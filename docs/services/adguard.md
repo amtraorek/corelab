@@ -3,11 +3,11 @@
 ## Descripción
 
 
-Servidor DNS que bloquea publicidad, rastreadores y dominios maliciosos a nivel de red. Todos los dispositivos de la red pasan por aquí para resolver dominios, así que el filtrado se aplica sin tener que tocar nada en cada dispositivo por separado.
+Uso AdGuard Home como DNS de la red para bloquear publicidad, rastreadores y dominios incluidos en mis listas de filtrado. Así no tengo que configurar los filtros en cada dispositivo.
 
 ## Objetivo
 
-Valoré Pi-hole primero, que es la opción más conocida y la que más se recomienda. Finalmente elegí AdGuard Home por dos motivos: la interfaz es más moderna, y trae soporte nativo para DNS-over-HTTPS/DoT sin depender de plugins adicionales. Tampoco necesita `dnsmasq` como Pi-hole, lo que hizo más sencilla la integración con mi DNS interno (BIND9)
+Primero valoré Pi-hole. Finalmente elegí AdGuard Home porque me gustaba más su interfaz y permite configurar DNS-over-HTTPS y DNS-over-TLS directamente. También me resultó sencillo integrarlo con BIND9 para resolver los nombres internos.
 
 
 ## Integración en la infraestructura
@@ -31,7 +31,7 @@ Cliente
 AdGuard Home (bloqueo + filtrado)
        │
        ├── *.traore.home → BIND9 (DNS interno)
-       └── resto de dominios → Quad9 (Internet)
+       └── resto de dominios → DNS público (Internet)
 ```
 
 ## Resultados de la captura
@@ -48,7 +48,7 @@ AdGuard Home (bloqueo + filtrado)
 *Panel principal con estadísticas de consultas DNS, filtros aplicados y clientes más frecuentes.*
 ### Panel de bloqueo de servicios
 ![Panel de bloqueo de servicios](../../screenshots/adguard/bloqueo-de-servicios.png)
-*Ejemplo de dominios i servicios web bloqueados a partir de filtraje — Gemini, Grok, Manus.*
+*Ejemplo de dominios y servicios web bloqueados mediante filtros — Gemini, Grok, Manus.*
 ### Panel de registros de consultas
 ![Registro de consultas de AdGuard Home](../../screenshots/adguard/registro-de-consultas.png)
 *Registro de consultas DNS con respuestas externas e internas.*

@@ -8,8 +8,7 @@ VM de Google Cloud Compute Engine dedicada a la monitorización.
 
 ## Objetivo
 
-Mantener las comprobaciones y los avisos activos aunque falle el servidor de
-casa o se corte su conexión a Internet. La
+Decidí mover Uptime Kuma a Google Cloud porque, si el servidor de casa se apaga o pierde Internet, una instalación local tampoco podría avisarme. La
 [página pública de estado](https://uptime.amtraorek.es/status/infraestructura)
 permite consultar la disponibilidad de la infraestructura.
 

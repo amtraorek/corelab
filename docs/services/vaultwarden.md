@@ -2,18 +2,11 @@
 
 ## Descripción
 
-Vaultwarden es un gestor de contraseñas, más ligero que Bitwarden. Permite almacenar y sincronizar
-credenciales de forma cifrada entre dispositivos, sin depender de un
-proveedor externo para alojar la bóveda.
+Vaultwarden es un servidor compatible con los clientes de Bitwarden. Lo uso para alojar mi bóveda de contraseñas y sincronizarla entre dispositivos.
 
 ## Objetivo
 
-Me permite tener un gestor de contraseñas centralizado tanto para mi propio uso como
-para compartir credenciales de forma segura con mi familia, sin depender de
-servicios de terceros. Vaultwarden
-me permite tener control total sobre dónde se almacenan los datos, además de
-ser mucho más ligero que el servidor oficial de Bitwarden,
-lo cual encaja bien para gastar recursos en otros servicios.
+Quería tener un gestor de contraseñas para mí y mi familia, alojado en mi servidor. Elegí Vaultwarden porque consume pocos recursos y puedo reservar memoria para otros servicios.
 
 ## Integración en la infraestructura
 

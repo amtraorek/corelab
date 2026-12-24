@@ -1,5 +1,7 @@
 # Arquitectura de red — CoreLab
 
+El laboratorio se ejecuta en el [HP ProDesk de CoreLab](hardware.md).
+
 ## Diagrama
 
 ```mermaid
@@ -57,9 +59,9 @@ Versiones anteriores del diagrama general.
   `vmbr1`.
 - La **WAN de OPNsense** (`192.168.1.100/24`) cuelga de la red del router
   Huawei (`192.168.1.1`), que mantiene el enlace con Internet (doble NAT).
-- **DNS forzado:** OPNsense redirige toda consulta saliente al puerto 53
-  hacia AdGuard Home (`10.10.10.3`), de modo que ningún dispositivo pueda
-  evadir el filtrado.
+- **DNS forzado:** OPNsense redirige las consultas DNS convencionales
+  (TCP/UDP 53) hacia AdGuard Home (`10.10.10.3`). Esta regla no cubre por sí sola el DNS cifrado (DoH/DoT).
+- El 24/12/2026 corregí el aislamiento IPv4 de la VLAN 30. Desactivé las reglas flotantes de SSH e ICMP que interferían con las reglas de la VLAN y comprobé el bloqueo hacia CoreLab, el acceso al manager Wazuh y la salida a Internet. La investigación y las capturas están en [SecOps Lab](https://github.com/amtraorek/secops-lab). Queda pendiente comprobar IPv6.
 
 ## Esquema de IPs
 
@@ -97,10 +99,7 @@ Versiones anteriores del diagrama general.
 - **Tailscale (LXC 403 `vpn-tailscale`):** VPN de contingencia que actúa como
   *subnet router*, anunciando `10.10.0.0/16` y `192.168.1.0/24` a la red de
   Tailscale. Más detalle en [tailscale.md](../services/tailscale.md).
-- Los reenvíos WAN documentados en el Huawei son **UDP 51820** para WireGuard
-  y **TCP 8443** para la GUI de OPNsense. La publicación externa de Uptime
-  Kuma usa el conector de Google Cloud y no requiere un reenvío en el router
-  de casa.
+- En la configuración documentada del Huawei aparecen **UDP 51820** para WireGuard y **TCP 8443** para la GUI de OPNsense. Tengo pendiente revisar si sigue existiendo el reenvío 8443; la administración del firewall debe quedar limitada a la red de gestión o a la VPN. Uptime Kuma se publica desde Google Cloud, sin necesitar un reenvío en el router de casa.
 
 ## Resolución DNS interna
 
@@ -111,7 +110,7 @@ Versiones anteriores del diagrama general.
 ```yaml
 # /opt/AdGuardHome/AdGuardHome.yaml
 upstream_dns:
-  - 94.140.14.14                # Quad9 (internet)
+  - 94.140.14.14                # AdGuard DNS (Internet)
   - '[/traore.home/]10.10.10.4' # zona interna → BIND9
 ```
 
@@ -130,7 +129,7 @@ wg      IN  A    192.168.1.100  # UI de WireGuard vía NPM
 menu    IN  A    192.168.1.100  # ProxMenux Monitor vía NPM
 ```
 
-- El resto de consultas salen filtrados hacia Quad9 (`94.140.14.14`). La zona
+- En este extracto, el DNS público es [AdGuard DNS](https://adguard-dns.io/es/public-dns.html) (`94.140.14.14`), no Quad9. Me falta confirmar el resolver que uso actualmente en AdGuard Home. La zona
   completa y la configuración de AdGuard se documentan en
   [bind9.md](../services/bind9.md) y [adguard.md](../services/adguard.md).
 
@@ -176,12 +175,7 @@ privada `acceso_privado`.
 
 ## Decisiones de diseño
 
-- **Segmentación con VLANs y OPNsense** (antes red plana): cada tipo de
-  equipo vive en su segmento (servidores, labs, VPN, gestión), con OPNsense
-  como firewall y puerta de enlace única de todos ellos. La segmentación
-  estaba inicialmente descartada por simplicidad, pero al desplegar OPNsense
-  se convirtió en la base para aislar funciones, controlar el tráfico entre
-  VLANs y forzar el DNS de toda la red.
+- **Segmentación con VLANs y OPNsense:** al principio tenía una red plana. No pensaba crear VLANs por simplicidad, pero al montar OPNsense decidí separar los servicios, las pruebas, el acceso VPN y la gestión para controlar mejor qué tráfico pasa entre redes.
 - **WireGuard (wg-easy) frente a OpenVPN:** se priorizó el control total —
   claves, peers y túnel alojados en el propio laboratorio, sin depender de
   ningún proveedor. La contrapartida es el mantenimiento propio del servicio,
@@ -203,7 +197,7 @@ privada `acceso_privado`.
 
   ![Repositorio Enterprise activado sin suscripción](../../screenshots/network/suscripcion-no-valida-proxmox-desactivar.png)
 
-  **Solución:** se desactivó el repositorio `pve-enterprise` y se añadió el repositorio `pve-no-subscription`, gratuito y mantenido por la comunidad. Tras actualizar paquetes de nuevo, la actualización se completó sin errores. El aviso amarillo restante ("El repositorio no-subscription no es recomendado para uso en producción") es normal y esperado — es solo informativo, no un error.  <br>
+  **Solución:** desactivé `pve-enterprise` y añadí `pve-no-subscription`. Volví a actualizar los paquetes y ya no dio errores. El aviso amarillo indica que ese repositorio no se recomienda para producción.  <br>
   ![Repositorio no-subscription activado correctamente](../../screenshots/network/solucion-suscripcion-no-valida-proxmox.png)
 - ### Consola de Proxmox no carga a través del dominio interno
 
@@ -222,4 +216,4 @@ Accediendo directamente por IP (`192.168.1.90:8006`) la consola sí funcionaba, 
 
 ---
 
-*Última actualización: 13/12/2026*
+*Última actualización: 25/12/2026*

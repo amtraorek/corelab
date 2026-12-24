@@ -67,9 +67,7 @@ El resumen del script confirmó los cambios aplicados.
    `/etc/bind/db.traore.home`. La IP es la entrada interna al proxy.
    Validé la zona con `named-checkzone` y reinicié BIND9.
 3. [AdGuard Home](adguard.md) reenvía las consultas de `traore.home` a
-   BIND9. En la grabación, el nombre todavía falló en una primera prueba
-   de resolución tras reiniciar BIND9. Las capturas posteriores muestran
-   que el panel cargó correctamente desde el dominio interno.
+   BIND9. En la primera prueba tras reiniciar BIND9, el nombre todavía no resolvía. Después comprobé que podía abrir el panel desde el dominio interno.
 
 ![Proxy Host de menu.traore.home con destino 192.168.1.90:8008 y soporte WebSockets](../../screenshots/proxmenux/proxy-host.png)
 
