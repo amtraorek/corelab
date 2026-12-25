@@ -47,4 +47,4 @@ En la captura se ven las métricas de Proxmox y de las máquinas en Grafana. Par
 ## Ejemplos
 
 ![Panel Proxmox via Prometheus en Grafana](../../screenshots/prometheus-grafana/dashboard.png)
-*Captura histórica de «Proxmox via Prometheus» con métricas de los invitados y los VMID anteriores.*
+*Dashboard del 25/12/2026, antes de ampliar el disco de Immich: métricas del nodo y de las VM y LXC activos.*

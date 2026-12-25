@@ -21,7 +21,7 @@ segmentos internos.
 ## Integración en la infraestructura
 
 - **Máquina:** VM en Proxmox (VMID `1001`), hostname
-  `opnsense.traore.home`, OPNsense **26.7** (amd64) sobre FreeBSD 15.1.
+  `opnsense.traore.home`, OPNsense **26.7.11p3** (amd64) sobre FreeBSD 15.1-RELEASE-p8 (25/12/2026).
 - **Interfaces físicas:**
   - `WAN` (`vtnet0`): `192.168.1.100/24`, puerta de enlace `192.168.1.1`
     (router Huawei BE3). La red de acceso es de doble NAT
@@ -80,7 +80,7 @@ segmentos internos.
 ## Ejemplos
 
 ![Panel de control de OPNsense](../../screenshots/opnsense/opnsense.png)
-*Lobby: panel de control con interfaces, puertas de enlace y estado del sistema*
+*Panel de control del 25/12/2026, después de actualizar a OPNsense 26.7.11p3.*
 
 ![Visión general de interfaces y VLANs](../../screenshots/opnsense/interfaces-overview.png)
 *Visión general de interfaces: WAN, LAN, Loopback y las VLANs 10/20/30/40/100*
@@ -89,7 +89,10 @@ segmentos internos.
 *NAT de destino: DNS → AdGuard, HTTP/HTTPS → NPM y UDP 51820 → wg-easy*
 
 ![Reglas del cortafuegos](../../screenshots/opnsense/firewall-rules.png)
-*Reglas de filtrado: acceso a la GUI (8443), salida de VLANs y WireGuard en WAN*
+*Captura inicial de las reglas de filtrado.*
+
+![Reglas de filtrado tras corregir el aislamiento de Labs](../../screenshots/opnsense/firewall-rules-2026-12-25.png)
+*Reglas del 25/12/2026: acceso DNS y Wazuh, bloqueo de redes privadas y salida a Internet en Labs. Sigue apareciendo una regla de acceso a la GUI desde WAN (8443); falta revisar el reenvío del router.*
 
 ![Informe de tráfico por interfaces](../../screenshots/opnsense/informe-trafico.png)
 *Informes → Tráfico: gráficas de entrada/salida por interfaz*

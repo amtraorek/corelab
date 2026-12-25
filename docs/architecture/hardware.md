@@ -35,7 +35,7 @@ Elegí 32 GB de RAM para poder añadir más servicios sin quedarme corto de memo
 *Interior del HP ProDesk 600 G4 Mini*
 
 ![Resumen de recursos en Proxmox](../../screenshots/hardware/proxmox-overview.png)
-*Uso de CPU, memoria y disco del nodo `server` en Proxmox VE 9.3.1.*
+*Resumen del nodo `server` en Proxmox VE 9.3.1, 25/12/2026.*
 
 ## Dificultades y problemas
 

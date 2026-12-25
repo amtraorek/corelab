@@ -68,7 +68,7 @@ La monitorización de seguridad con Wazuh y las investigaciones de Threat Huntin
 </p>
 
 ![Resumen de CPU, memoria y almacenamiento del nodo server en Proxmox VE 9.3.1](screenshots/hardware/proxmox-overview.png)
-*Uso de CPU, memoria y disco del nodo `server` en Proxmox VE 9.3.1.*
+*Resumen del nodo `server` en Proxmox VE 9.3.1, 25/12/2026.*
 
 ---
 
